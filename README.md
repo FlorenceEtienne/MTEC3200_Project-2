@@ -10,32 +10,56 @@ PocketShare is a mobile-first event discovery app for students and employees.
 
 ## Problem
 
-Students and employees miss relevant campus and workplace events because announcements are buried in high-volume email channels, cluttered with dense text, or disconnected from peer networks. It is difficult to identify the event's value and quickly retrieve the date, time, and location.
+Students and employees miss relevant campus and workplace events because announcements are buried in high-volume email channels, presented as dense text, or disconnected from peer networks. Key details such as the date, time, location, and event value are difficult to scan and retrieve, especially shortly before an event.
+
+## Solution
+
+PocketShare provides a mobile-first event feed with standardized, scannable event cards. Attendees can open event details, save events to a calendar, set optional reminders, copy a short event link, and share a flyer or event through their preferred apps. Organizers can publish, edit, and delete event listings.
+
+## Platform
+
+PocketShare is a native mobile app built with Expo and React Native. It is designed for iOS and Android and runs in Expo Go, with web support available during development.
+
+## Tech stack
+
+- Expo ~58.1.5
+- React Native 0.88.2
+- React 19.3.0
+- Expo Router ~58.1.2
+- React Native Gesture Handler, Reanimated, Screens, Safe Area Context, and Worklets
+- Expo Image, Font, Linking, Status Bar, Splash Screen, Symbols, System UI, and Web Browser
+- TypeScript ~6.0.3
+- npm with `package-lock.json`
 
 # Welcome to the PocketShare Expo app 👋
 
 This app is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
-## Get started
+## How to run the app
 
-1. Install dependencies
+Prerequisites:
+
+- Node.js and npm
+- Expo Go on a physical device, or an Android emulator or iOS simulator
+
+1. From the project root, install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Start the Expo development server:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+3. Open the app using one of the available options:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Scan the QR code with Expo Go on a physical device.
+- Press `a` to open an Android emulator.
+- Press `i` to open an iOS simulator.
+- Press `w` to run the app in a web browser.
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
