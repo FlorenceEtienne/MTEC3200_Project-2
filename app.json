@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "tour-app",
-    "slug": "tour-app",
+    "name": "PocketShare",
+    "slug": "PocketShare",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tourapp",
+    "scheme": "pocketshare",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
