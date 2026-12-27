@@ -17,3 +17,32 @@
 - Added explicit Create account and Log in actions to the account menu, routing each directly to its matching form.
 - Removed nested buttons from the menu overlay to prevent web interaction errors.
 - Changed account entry so account-type selection appears first before sign-up or login forms.
+
+## 2026-12-26
+
+- Built milestone 3 calendar, reminder, and sharing interactions on the event detail screen.
+- Added bottom-sheet calendar export, day-before/morning-of reminder choices, copy-link behavior, and native sharing.
+
+## 2026-12-26
+
+- Built milestone 4 organizer event management.
+- Added the organizer dashboard, event editor, create/publish flow, edit flow, and delete confirmation.
+- Wired organizer account submission to the organizer dashboard and added organizer routes to Expo Router.
+- Organizer changes update the in-memory sample event data used by the attendee feed.
+
+## 2026-12-26
+
+- Added event ownership to the sample event data.
+- Split the organizer dashboard into Maya Rivera's editable events and view-only events from other organizers.
+- New events are marked as created by the signed-in organizer; other organizer cards show details without edit or delete actions.
+
+## 2026-12-27
+
+- Added AsyncStorage persistence for organizer event changes and attendee reminder/share state.
+- Added startup event data hydration so saved PocketShare events remain available after app restarts.
+- Added the event-card scanner landing screen as the app launch screen, with an Expo Go NFC limitation notice and a guest-feed path.
+- Updated account type selection to open the existing sign-up/login form and kept attendee submission routed to the guest event feed.
+- Added a separate attendee home route with the signed-in user's name and a log-out action, while keeping guest browsing unchanged.
+- Saved attendee display names locally so returning logins can show the same name in the account menu.
+- Updated attendee logout to return to the scanner landing screen, matching organizer logout.
+- Split sign-up and login into separate screens, keeping account type selection first and routing guest home actions to the matching form.

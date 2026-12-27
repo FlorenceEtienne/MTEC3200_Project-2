@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
-import { sampleEvents, type EventCategory } from '../../../lib/sample-data';
+import { sampleEvents, type EventCategory } from '../../lib/sample-data';
 
 const categories = ['All events', 'Workshops', 'Gatherings', 'Social'];
 const categoryByFilter: Record<string, EventCategory | null> = {
@@ -60,7 +60,7 @@ function getCategoryIcon(category: EventCategory) {
   return 'sparkles';
 }
 
-export default function HomeScreen() {
+export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
   const [activeCategory, setActiveCategory] = useState('All events');
   const [menuOpen, setMenuOpen] = useState(false);
   const insets = useSafeAreaInsets();
@@ -301,42 +301,66 @@ export default function HomeScreen() {
                 />
               </View>
               <View>
-                <Text style={styles.profileName}>Guest attendee</Text>
-                <Text style={styles.profileType}>Attendee account</Text>
+                <Text style={styles.profileName}>
+                  {attendeeName?.trim() || 'Guest attendee'}
+                </Text>
+                <Text style={styles.profileType}>
+                  {attendeeName ? 'Attendee account' : 'Guest attendee'}
+                </Text>
               </View>
             </View>
 
             <Text style={styles.menuSection}>ACCOUNT</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Create account"
-              onPress={() => {
-                setMenuOpen(false);
-                router.push('/account');
-              }}
-              style={styles.menuItem}>
-              <SymbolView
-                tintColor={palette.ink}
-                name={{ ios: 'person.badge.plus', android: 'person_add', web: 'person_add' }}
-                size={17}
-              />
-              <Text style={styles.menuItemText}>Create account</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Log in"
-              onPress={() => {
-                setMenuOpen(false);
-                router.push('/account');
-              }}
-              style={[styles.menuItem, styles.menuItemSecondary]}>
-              <SymbolView
-                tintColor={palette.ink}
-                name={{ ios: 'arrow.right.circle', android: 'login', web: 'login' }}
-                size={17}
-              />
-              <Text style={styles.menuItemText}>Log in</Text>
-            </Pressable>
+            {attendeeName ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Log out"
+                onPress={() => {
+                  setMenuOpen(false);
+                  router.replace('/');
+                }}
+                style={styles.menuItem}>
+                <SymbolView
+                  tintColor={palette.ink}
+                  name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }}
+                  size={17}
+                />
+                <Text style={styles.menuItemText}>Log out</Text>
+              </Pressable>
+            ) : (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Create account"
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({ pathname: '/account', params: { intent: 'signup' } } as never);
+                  }}
+                  style={styles.menuItem}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{ ios: 'person.badge.plus', android: 'person_add', web: 'person_add' }}
+                    size={17}
+                  />
+                  <Text style={styles.menuItemText}>Create account</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Log in"
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({ pathname: '/account', params: { intent: 'login' } } as never);
+                  }}
+                  style={[styles.menuItem, styles.menuItemSecondary]}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{ ios: 'arrow.right.circle', android: 'login', web: 'login' }}
+                    size={17}
+                  />
+                  <Text style={styles.menuItemText}>Log in</Text>
+                </Pressable>
+              </>
+            )}
           </View>
         </View>
       )}

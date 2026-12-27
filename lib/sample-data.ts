@@ -1,6 +1,7 @@
 export type EventCategory = 'Workshop' | 'Gathering' | 'Social';
 export type PublicationStatus = 'draft' | 'published';
 export type ReminderTiming = 'day-before' | 'morning-of';
+export type EventCreator = 'maya-rivera' | 'other-organizer';
 
 export type Reminder = {
   /** Identifies the event that will trigger the reminder. */
@@ -39,6 +40,8 @@ export type SampleEvent = {
   externalLink: string | null;
   /** The approved campus organization or department publishing the event. */
   organizer: string;
+  /** Identifies whether the signed-in organizer or another organizer created the event. */
+  createdBy: EventCreator;
   /** Controls whether the event is visible in the attendee feed. */
   publicationStatus: PublicationStatus;
   /** Records when the organizer first created the event record. */
@@ -66,6 +69,7 @@ export const sampleEvents: SampleEvent[] = [
     flyerUrl: '/flyers/cut-paste-create.png',
     externalLink: null,
     organizer: 'City Tech Art and Design Club',
+    createdBy: 'maya-rivera',
     publicationStatus: 'published',
     createdAt: '2027-02-20T14:30:00-05:00',
     updatedAt: '2027-03-08T09:15:00-05:00',
@@ -85,6 +89,7 @@ export const sampleEvents: SampleEvent[] = [
     flyerUrl: null,
     externalLink: null,
     organizer: 'Student Life Office',
+    createdBy: 'other-organizer',
     publicationStatus: 'published',
     createdAt: '2027-02-22T11:00:00-05:00',
     updatedAt: '2027-03-09T13:45:00-05:00',
@@ -104,6 +109,7 @@ export const sampleEvents: SampleEvent[] = [
     flyerUrl: '/flyers/film-on-the-lawn.png',
     externalLink: 'https://example.org/city-tech-film-night',
     organizer: 'Campus Film Society',
+    createdBy: 'other-organizer',
     publicationStatus: 'published',
     createdAt: '2027-02-25T16:20:00-05:00',
     updatedAt: '2027-03-10T10:05:00-05:00',

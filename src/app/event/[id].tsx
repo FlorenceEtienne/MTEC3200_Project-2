@@ -1,10 +1,21 @@
 import { SymbolView } from 'expo-symbols';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
 import { sampleEvents } from '../../../lib/sample-data';
+import { updatePersistedEvent } from '../../../lib/event-store';
 
 const palette = {
   background: '#f7f6f0',
@@ -35,6 +46,11 @@ export default function EventDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const event = sampleEvents.find((item) => item.id === Number(id));
   const insets = useSafeAreaInsets();
+  const [activeSheet, setActiveSheet] = useState<'calendar' | 'reminder' | 'share' | null>(null);
+  const [reminderTiming, setReminderTiming] = useState<'day-before' | 'morning-of' | null>(
+    event?.reminder?.timing ?? null
+  );
+  const [savedMessage, setSavedMessage] = useState('');
 
   if (!event) {
     return (
@@ -51,6 +67,94 @@ export default function EventDetailsScreen() {
   }
 
   const accent = event.category === 'Workshop' ? palette.accent : '#e8ece5';
+
+  const eventLink = `https://campusloop.example/events/${event.id}`;
+
+  async function copyEventLink() {
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(eventLink);
+      setSavedMessage('Event link copied');
+    } else {
+      await Share.share({
+        title: event.title,
+        message: `${event.title}\n${formatDate(event.date)} at ${formatTime(event.startTime)}\n${event.location}\n${eventLink}`,
+        url: eventLink,
+      });
+    }
+    updatePersistedEvent(event.id, {
+      share: {
+        eventId: event.id,
+        channel: 'copy-link',
+        viewCount: (event.share?.viewCount ?? 0) + 1,
+      },
+    });
+    setActiveSheet(null);
+  }
+
+  async function shareEvent() {
+    await Share.share({
+      title: event.title,
+      message: `${event.title}\n${formatDate(event.date)} at ${formatTime(event.startTime)}\n${event.location}\n${event.description}\n${eventLink}`,
+      url: eventLink,
+    });
+    updatePersistedEvent(event.id, {
+      share: {
+        eventId: event.id,
+        channel: 'share-sheet',
+        viewCount: (event.share?.viewCount ?? 0) + 1,
+      },
+    });
+    setActiveSheet(null);
+  }
+
+  function saveToCalendar() {
+    const start = new Date(`${event.date}T${event.startTime}:00`);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const toCalendarValue = (date: Date) =>
+      date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const calendar = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      `DTSTART:${toCalendarValue(start)}`,
+      `DTEND:${toCalendarValue(end)}`,
+      `SUMMARY:${event.title}`,
+      `DESCRIPTION:${event.description}`,
+      `LOCATION:${event.location}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    if (Platform.OS === 'web') {
+      const blob = new Blob([calendar], { type: 'text/calendar;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `${event.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.ics`;
+      link.click();
+      URL.revokeObjectURL(downloadUrl);
+    } else {
+      Share.share({
+        title: `Add ${event.title} to calendar`,
+        message: calendar,
+      });
+    }
+    setSavedMessage('Calendar file ready');
+    setActiveSheet(null);
+  }
+
+  function setReminder(timing: 'day-before' | 'morning-of') {
+    setReminderTiming(timing);
+    updatePersistedEvent(event.id, {
+      reminder: { eventId: event.id, timing },
+    });
+    setSavedMessage(
+      timing === 'day-before'
+        ? 'Reminder set for the day before'
+        : 'Reminder set for the morning of the event'
+    );
+    setActiveSheet(null);
+  }
 
   return (
     <View style={styles.screen}>
@@ -144,6 +248,7 @@ export default function EventDetailsScreen() {
 
           <Pressable
             accessibilityRole="button"
+            onPress={() => setActiveSheet('calendar')}
             style={({ pressed }) => [
               styles.primaryButton,
               pressed && styles.pressed,
@@ -158,6 +263,7 @@ export default function EventDetailsScreen() {
 
           <Pressable
             accessibilityRole="button"
+            onPress={() => setActiveSheet('reminder')}
             style={({ pressed }) => [
               styles.secondaryButton,
               pressed && styles.pressed,
@@ -172,6 +278,7 @@ export default function EventDetailsScreen() {
 
           <Pressable
             accessibilityRole="button"
+            onPress={() => setActiveSheet('share')}
             style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]}>
             <SymbolView
               tintColor={palette.ink}
@@ -182,6 +289,134 @@ export default function EventDetailsScreen() {
           </Pressable>
         </View>
       </ScrollView>
+
+      {savedMessage ? (
+        <View style={styles.toast}>
+          <Text style={styles.toastText}>{savedMessage}</Text>
+        </View>
+      ) : null}
+
+      <Modal
+        visible={activeSheet !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActiveSheet(null)}>
+        <View style={styles.sheetBackdrop}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close action"
+            onPress={() => setActiveSheet(null)}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
+            <View style={styles.sheetHandle} />
+
+            {activeSheet === 'calendar' && (
+              <>
+                <Text style={styles.sheetEyebrow}>CALENDAR</Text>
+                <Text style={styles.sheetTitle}>Your calendar file is ready</Text>
+                <Text style={styles.sheetDescription}>
+                  Add {event.title} to your calendar with all of the event details included.
+                </Text>
+                <View style={styles.sheetSummary}>
+                  <Text style={styles.sheetSummaryTitle}>{event.title}</Text>
+                  <Text style={styles.sheetSummaryText}>
+                    {formatDate(event.date)} at {formatTime(event.startTime)}
+                  </Text>
+                  <Text style={styles.sheetSummaryText}>{event.location}</Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={saveToCalendar}
+                  style={({ pressed }) => [styles.sheetPrimary, pressed && styles.pressed]}>
+                  <Text style={styles.sheetPrimaryText}>Download calendar file</Text>
+                </Pressable>
+              </>
+            )}
+
+            {activeSheet === 'reminder' && (
+              <>
+                <Text style={styles.sheetEyebrow}>REMINDER</Text>
+                <Text style={styles.sheetTitle}>Get a reminder</Text>
+                <Text style={styles.sheetDescription}>
+                  Choose when you want to receive a reminder for this event.
+                </Text>
+                {([
+                  ['day-before', 'Day before', 'A reminder at 6:00 PM'],
+                  ['morning-of', 'Morning of', 'A reminder at 9:00 AM'],
+                ] as const).map(([timing, title, subtitle]) => (
+                  <Pressable
+                    key={timing}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: reminderTiming === timing }}
+                    onPress={() => setReminder(timing)}
+                    style={({ pressed }) => [
+                      styles.reminderOption,
+                      reminderTiming === timing && styles.reminderOptionSelected,
+                      pressed && styles.pressed,
+                    ]}>
+                    <View>
+                      <Text style={styles.reminderTitle}>{title}</Text>
+                      <Text style={styles.reminderSubtitle}>{subtitle}</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.radio,
+                        reminderTiming === timing && styles.radioSelected,
+                      ]}
+                    />
+                  </Pressable>
+                ))}
+              </>
+            )}
+
+            {activeSheet === 'share' && (
+              <>
+                <Text style={styles.sheetEyebrow}>SHARE EVENT</Text>
+                <Text style={styles.sheetTitle}>Share this event</Text>
+                <Text style={styles.sheetDescription}>
+                  Send the event details or copy a link to keep for later.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={copyEventLink}
+                  style={({ pressed }) => [styles.shareOption, pressed && styles.pressed]}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{ ios: 'link', android: 'link', web: 'link' }}
+                    size={20}
+                  />
+                  <View style={styles.shareOptionCopy}>
+                    <Text style={styles.shareOptionTitle}>Copy event link</Text>
+                    <Text style={styles.shareOptionSubtitle}>{eventLink}</Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={shareEvent}
+                  style={({ pressed }) => [styles.shareOption, pressed && styles.pressed]}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
+                    size={20}
+                  />
+                  <View style={styles.shareOptionCopy}>
+                    <Text style={styles.shareOptionTitle}>Share through another app</Text>
+                    <Text style={styles.shareOptionSubtitle}>Messages, email, and more</Text>
+                  </View>
+                </Pressable>
+              </>
+            )}
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setActiveSheet(null)}
+              style={styles.sheetClose}>
+              <Text style={styles.sheetCloseText}>Close</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -358,6 +593,167 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.72,
+  },
+  toast: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    bottom: 18,
+    minHeight: 48,
+    borderRadius: 10,
+    backgroundColor: palette.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  toastText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(23, 44, 38, 0.32)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    backgroundColor: palette.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  sheetHandle: {
+    alignSelf: 'center',
+    width: 42,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: palette.line,
+    marginBottom: 20,
+  },
+  sheetEyebrow: {
+    color: palette.muted,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  sheetTitle: {
+    color: palette.ink,
+    fontSize: 25,
+    lineHeight: 30,
+    fontWeight: '800',
+    marginTop: 6,
+  },
+  sheetDescription: {
+    color: palette.muted,
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 8,
+  },
+  sheetSummary: {
+    borderRadius: 11,
+    backgroundColor: '#eef3e9',
+    padding: 14,
+    marginTop: 16,
+  },
+  sheetSummaryTitle: {
+    color: palette.ink,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  sheetSummaryText: {
+    color: palette.muted,
+    fontSize: 13,
+    marginTop: 5,
+  },
+  sheetPrimary: {
+    height: 52,
+    borderRadius: 10,
+    backgroundColor: palette.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 16,
+  },
+  sheetPrimaryText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  reminderOption: {
+    minHeight: 66,
+    borderWidth: 1,
+    borderColor: palette.line,
+    borderRadius: 10,
+    backgroundColor: palette.surface,
+    marginTop: 10,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  reminderOptionSelected: {
+    borderColor: palette.ink,
+    backgroundColor: '#eef3e9',
+  },
+  reminderTitle: {
+    color: palette.ink,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  reminderSubtitle: {
+    color: palette.muted,
+    fontSize: 12,
+    marginTop: 3,
+  },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: palette.line,
+  },
+  radioSelected: {
+    borderWidth: 6,
+    borderColor: palette.ink,
+  },
+  shareOption: {
+    minHeight: 66,
+    borderWidth: 1,
+    borderColor: palette.line,
+    borderRadius: 10,
+    backgroundColor: palette.surface,
+    marginTop: 10,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  shareOptionCopy: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  shareOptionTitle: {
+    color: palette.ink,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  shareOptionSubtitle: {
+    color: palette.muted,
+    fontSize: 11,
+    marginTop: 3,
+  },
+  sheetClose: {
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  sheetCloseText: {
+    color: palette.muted,
+    fontSize: 13,
+    fontWeight: '800',
   },
   emptyTitle: {
     color: palette.ink,
