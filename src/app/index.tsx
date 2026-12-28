@@ -34,7 +34,7 @@ export default function ScannerLandingScreen() {
             name={{ ios: 'ticket', android: 'confirmation_number', web: 'confirmation_number' }}
             size={20}
           />
-          <Text style={styles.brand}>campusloop</Text>
+          <Text style={styles.brand}>PocketShare</Text>
         </View>
 
         <View style={styles.intro}>
