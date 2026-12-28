@@ -1,5 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { Image } from 'expo-image';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -44,6 +45,26 @@ function formatDate(date: string) {
     month: 'long',
     day: 'numeric',
   }).format(new Date(`${date}T12:00:00`));
+}
+
+function EventVideo({
+  source,
+  accessibilityLabel,
+}: {
+  source: string;
+  accessibilityLabel: string;
+}) {
+  const player = useVideoPlayer(source);
+
+  return (
+    <VideoView
+      player={player}
+      nativeControls
+      contentFit="contain"
+      accessibilityLabel={accessibilityLabel}
+      style={StyleSheet.absoluteFill}
+    />
+  );
 }
 
 export default function EventDetailsScreen() {
@@ -114,6 +135,7 @@ export default function EventDetailsScreen() {
   const isOrganizerView = viewerType === 'organizer';
   const activityReady = bookmarkedEventId === activeEvent.id;
   const accent = activeEvent.category === 'Workshop' ? palette.accent : '#e8ece5';
+  const eventMediaUrl = activeEvent.mediaUrl ?? activeEvent.flyerUrl;
 
   const eventLink = activeEvent.externalLink ?? `https://campusloop.example/events/${activeEvent.id}`;
 
@@ -141,7 +163,7 @@ export default function EventDetailsScreen() {
         eventId: activeEvent.id,
         eventTitle: activeEvent.title,
         organizerId: activeEvent.createdBy,
-        submittedBy: attendeeName?.trim() || 'Guest attendee',
+        submittedBy: isOrganizerView ? 'Maya Rivera' : attendeeName?.trim() || 'Guest attendee',
         reason: reportReason,
         details: reportDetails,
       });
@@ -279,16 +301,6 @@ export default function EventDetailsScreen() {
           { paddingBottom: insets.bottom + BottomTabInset + 24 },
         ]}>
         <View style={[styles.hero, { backgroundColor: accent }]}>
-          {activeEvent.mediaType !== 'video' && activeEvent.mediaUrl ? (
-            <>
-              <Image
-                source={{ uri: activeEvent.mediaUrl }}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-              />
-              <View style={styles.heroMediaOverlay} />
-            </>
-          ) : null}
           <Text style={styles.category}>{event.organizer.toUpperCase()}</Text>
           <Text style={styles.eventTitle}>{event.title}</Text>
           <Text style={styles.heroCategory}>{event.category.toUpperCase()}</Text>
@@ -354,88 +366,87 @@ export default function EventDetailsScreen() {
             {event.description}
           </Text>
 
-          {(activeEvent.mediaType === 'video' && activeEvent.mediaUrl) ||
-          activeEvent.externalLink ? (
-            <View style={styles.linkRow}>
-              {activeEvent.mediaType === 'video' && activeEvent.mediaUrl ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => Linking.openURL(activeEvent.mediaUrl as string)}
-                  style={({ pressed }) => [
-                    styles.linkButton,
-                    pressed && styles.pressed,
-                  ]}>
-                  <SymbolView
-                    tintColor={palette.ink}
-                    name={{ ios: 'play.circle', android: 'play_circle', web: 'play_circle' }}
-                    size={17}
-                  />
-                  <Text style={styles.linkButtonText}>Open event video</Text>
-                </Pressable>
-              ) : null}
-              {activeEvent.externalLink ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => Linking.openURL(activeEvent.externalLink as string)}
-                  style={({ pressed }) => [
-                    styles.linkButton,
-                    pressed && styles.pressed,
-                  ]}>
-                  <SymbolView
-                    tintColor={palette.ink}
-                    name={{ ios: 'link', android: 'link', web: 'link' }}
-                    size={17}
-                  />
-                  <Text style={styles.linkButtonText}>Open event link</Text>
-                </Pressable>
-              ) : null}
+          {eventMediaUrl && activeEvent.mediaType ? (
+            <View style={styles.mediaFrame}>
+              {activeEvent.mediaType === 'video' ? (
+                <EventVideo
+                  source={eventMediaUrl}
+                  accessibilityLabel={`Video for ${activeEvent.title}`}
+                />
+              ) : (
+                <Image
+                  source={{ uri: eventMediaUrl }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                  accessibilityLabel={`${activeEvent.mediaType} for ${activeEvent.title}`}
+                />
+              )}
             </View>
           ) : null}
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setActiveSheet('calendar')}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              pressed && styles.pressed,
-            ]}>
-            <SymbolView
-              tintColor="#ffffff"
-              name={{ ios: 'calendar.badge.plus', android: 'event', web: 'event' }}
-              size={17}
-            />
-            <Text style={styles.primaryButtonText}>Add to calendar</Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setActiveSheet('reminder')}
-            style={({ pressed }) => [
-              styles.secondaryButton,
-              pressed && styles.pressed,
-            ]}>
-            <SymbolView
-              tintColor={palette.ink}
-              name={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
-              size={17}
-            />
-            <Text style={styles.secondaryButtonText}>Get a reminder</Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setActiveSheet('share')}
-            style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]}>
-            <SymbolView
-              tintColor={palette.ink}
-              name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
-              size={17}
-            />
-            <Text style={styles.shareButtonText}>Share this event</Text>
-          </Pressable>
+          {!isOrganizerView && activeEvent.externalLink ? (
+            <View style={styles.linkRow}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => Linking.openURL(activeEvent.externalLink as string)}
+                style={({ pressed }) => [
+                  styles.linkButton,
+                  pressed && styles.pressed,
+                ]}>
+                <SymbolView
+                  tintColor={palette.ink}
+                  name={{ ios: 'link', android: 'link', web: 'link' }}
+                  size={17}
+                />
+                <Text style={styles.linkButtonText}>Open event link</Text>
+              </Pressable>
+            </View>
+          ) : null}
 
           {!isOrganizerView ? (
             <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setActiveSheet('calendar')}
+                style={({ pressed }) => [
+                  styles.primaryButton,
+                  pressed && styles.pressed,
+                ]}>
+                <SymbolView
+                  tintColor="#ffffff"
+                  name={{ ios: 'calendar.badge.plus', android: 'event', web: 'event' }}
+                  size={17}
+                />
+                <Text style={styles.primaryButtonText}>Add to calendar</Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setActiveSheet('reminder')}
+                style={({ pressed }) => [
+                  styles.secondaryButton,
+                  pressed && styles.pressed,
+                ]}>
+                <SymbolView
+                  tintColor={palette.ink}
+                  name={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
+                  size={17}
+                />
+                <Text style={styles.secondaryButtonText}>Get a reminder</Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setActiveSheet('share')}
+                style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]}>
+                <SymbolView
+                  tintColor={palette.ink}
+                  name={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
+                  size={17}
+                />
+                <Text style={styles.shareButtonText}>Share this event</Text>
+              </Pressable>
+
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark this event'}
@@ -460,23 +471,6 @@ export default function EventDetailsScreen() {
                   {isBookmarked ? 'Saved to your events' : 'Save this event'}
                 </Text>
               </Pressable>
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  setReportReason(null);
-                  setReportDetails('');
-                  setReportError('');
-                  setActiveSheet('report');
-                }}
-                style={({ pressed }) => [styles.reportButton, pressed && styles.pressed]}>
-                <SymbolView
-                  tintColor="#9b3c36"
-                  name={{ ios: 'exclamationmark.bubble', android: 'flag', web: 'flag' }}
-                  size={17}
-                />
-                <Text style={styles.reportButtonText}>Report this event</Text>
-              </Pressable>
               {activityError ? (
                 <Text accessibilityLiveRegion="polite" style={styles.activityError}>
                   {activityError}
@@ -484,6 +478,23 @@ export default function EventDetailsScreen() {
               ) : null}
             </>
           ) : null}
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setReportReason(null);
+              setReportDetails('');
+              setReportError('');
+              setActiveSheet('report');
+            }}
+            style={({ pressed }) => [styles.reportButton, pressed && styles.pressed]}>
+            <SymbolView
+              tintColor="#9b3c36"
+              name={{ ios: 'exclamationmark.bubble', android: 'flag', web: 'flag' }}
+              size={17}
+            />
+            <Text style={styles.reportButtonText}>Report this event</Text>
+          </Pressable>
         </View>
       </ScrollView>
 
@@ -494,7 +505,7 @@ export default function EventDetailsScreen() {
       ) : null}
 
       <Modal
-        visible={activeSheet !== null && !(isOrganizerView && activeSheet === 'report')}
+        visible={activeSheet !== null}
         transparent
         animationType="fade"
         onRequestClose={() => setActiveSheet(null)}>
@@ -733,10 +744,6 @@ const styles = StyleSheet.create({
     padding: 18,
     overflow: 'hidden',
   },
-  heroMediaOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(23, 44, 38, 0.28)',
-  },
   category: {
     color: palette.muted,
     fontSize: 9,
@@ -819,6 +826,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 23,
     marginTop: 8,
+  },
+  mediaFrame: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: 12,
+    backgroundColor: palette.ink,
+    marginTop: 16,
+    overflow: 'hidden',
   },
   linkRow: {
     gap: 8,

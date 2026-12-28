@@ -67,8 +67,8 @@ The one flow that must work from start to finish.
 
 - **User type:** Attendee, guest, or organizer
 - **Purpose:** Provide all essential event information at a glance.
-- **Elements:** Title, date, time, location, category, description, event link or flyer, and attendance actions. Attendee and guest views include a bookmark control and report action; the organizer view omits both.
-- **Main action:** Add the event to a calendar, set a reminder, share it, bookmark it, or report it.
+- **Elements:** Title, date, time, location, category, description, and embedded event media (image, GIF, or video). Attendee and guest views include event links, attendance actions, a bookmark control, and a report action; the organizer view provides only the report action.
+- **Main action:** Attendees and guests can add the event to a calendar, set a reminder, share it, bookmark it, or report it; organizers can report it.
 - **Leads to:** Calendar, reminder, sharing, or event report flow.
 
 **Recently viewed events**
@@ -184,6 +184,7 @@ The one flow that must work from start to finish.
 - Calendar integration or `.ics` export for supported platforms.
 - Local or push notification support for opt-in reminders.
 - Image upload or storage for organizer-provided flyers.
+- Inline embedding and playback of event images, GIFs, and videos on event details.
 - Copy-to-clipboard and native share-sheet support.
 - Persistent attendee bookmarks and recently viewed event history, with menu panels to access each list.
 - Persistent event reports associated with their event and organizer, and an organizer account view for reviewing submitted reports.
