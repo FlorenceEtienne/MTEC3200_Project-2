@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset } from '@/constants/theme';
 import { isValidEventTime } from '../../../lib/event-format';
-import { sampleEvents, type EventCategory } from '../../../lib/sample-data';
+import { sampleEvents, type EventCategory, type EventMediaType } from '../../../lib/sample-data';
 import { addPersistedEvent, updatePersistedEvent } from '../../../lib/event-store';
 
 const palette = {
@@ -35,6 +35,10 @@ export default function EventEditorScreen() {
   const [location, setLocation] = useState(existingEvent?.location ?? '');
   const [category, setCategory] = useState<EventCategory>(existingEvent?.category ?? 'Workshop');
   const [description, setDescription] = useState(existingEvent?.description ?? '');
+  const [mediaType, setMediaType] = useState<EventMediaType | null>(existingEvent?.mediaType ?? null);
+  const [mediaUrl, setMediaUrl] = useState(existingEvent?.mediaUrl ?? existingEvent?.flyerUrl ?? '');
+  const [cardBackgroundUrl, setCardBackgroundUrl] = useState(existingEvent?.cardBackgroundUrl ?? '');
+  const [detailBackgroundUrl, setDetailBackgroundUrl] = useState(existingEvent?.detailBackgroundUrl ?? '');
   const [externalLink, setExternalLink] = useState(existingEvent?.externalLink ?? '');
 
   function saveEvent() {
@@ -53,6 +57,11 @@ export default function EventEditorScreen() {
         location: location.trim(),
         category,
         description: description.trim(),
+        flyerUrl: mediaType !== 'video' ? mediaUrl.trim() || null : existingEvent.flyerUrl,
+        mediaType,
+        mediaUrl: mediaUrl.trim() || null,
+        cardBackgroundUrl: cardBackgroundUrl.trim() || null,
+        detailBackgroundUrl: detailBackgroundUrl.trim() || null,
         externalLink: externalLink.trim() || null,
         updatedAt: new Date().toISOString(),
       });
@@ -67,7 +76,11 @@ export default function EventEditorScreen() {
         location: location.trim(),
         category,
         description: description.trim(),
-        flyerUrl: null,
+        flyerUrl: mediaType !== 'video' ? mediaUrl.trim() || null : null,
+        mediaType,
+        mediaUrl: mediaUrl.trim() || null,
+        cardBackgroundUrl: cardBackgroundUrl.trim() || null,
+        detailBackgroundUrl: detailBackgroundUrl.trim() || null,
         externalLink: externalLink.trim() || null,
         organizer: 'City Tech Student Organizations',
         createdBy: 'maya-rivera',
@@ -199,6 +212,74 @@ export default function EventEditorScreen() {
             multiline
             textAlignVertical="top"
             style={[styles.input, styles.descriptionInput]}
+          />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Media type (optional)</Text>
+          <View style={styles.categoryRow}>
+            {([
+              ['image', 'Image'],
+              ['gif', 'GIF'],
+              ['video', 'Video'],
+            ] as const).map(([value, label]) => (
+              <Pressable
+                key={value}
+                accessibilityRole="button"
+                accessibilityState={{ selected: mediaType === value }}
+                onPress={() => setMediaType(mediaType === value ? null : value)}
+                style={[
+                  styles.categoryButton,
+                  mediaType === value && styles.categoryButtonSelected,
+                ]}>
+                <Text
+                  style={[
+                    styles.categoryText,
+                    mediaType === value && styles.categoryTextSelected,
+                  ]}>
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Image, GIF, or video link (optional)</Text>
+          <TextInput
+            value={mediaUrl}
+            onChangeText={setMediaUrl}
+            placeholder="https://"
+            placeholderTextColor="#9aa1a9"
+            autoCapitalize="none"
+            keyboardType="url"
+            style={styles.input}
+          />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Event card background link (optional)</Text>
+          <TextInput
+            value={cardBackgroundUrl}
+            onChangeText={setCardBackgroundUrl}
+            placeholder="https://"
+            placeholderTextColor="#9aa1a9"
+            autoCapitalize="none"
+            keyboardType="url"
+            style={styles.input}
+          />
+        </View>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Event details background link (optional)</Text>
+          <TextInput
+            value={detailBackgroundUrl}
+            onChangeText={setDetailBackgroundUrl}
+            placeholder="https://"
+            placeholderTextColor="#9aa1a9"
+            autoCapitalize="none"
+            keyboardType="url"
+            style={styles.input}
           />
         </View>
 

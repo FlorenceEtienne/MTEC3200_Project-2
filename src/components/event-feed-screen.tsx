@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
@@ -174,8 +175,28 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
                 featured ? styles.featuredCard : styles.compactCard,
                 pressed && styles.pressed,
               ]}>
+              {event.cardBackgroundUrl ? (
+                <Image
+                  source={{ uri: event.cardBackgroundUrl }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                />
+              ) : null}
+              {event.cardBackgroundUrl ? (
+                <View style={styles.cardBackgroundOverlay} />
+              ) : null}
               {featured ? (
                 <View style={styles.featuredArtwork}>
+                  {event.mediaType !== 'video' && event.mediaUrl ? (
+                    <Image
+                      source={{ uri: event.mediaUrl }}
+                      style={StyleSheet.absoluteFill}
+                      contentFit="cover"
+                    />
+                  ) : null}
+                  {event.mediaType !== 'video' && event.mediaUrl ? (
+                    <View style={styles.featuredMediaOverlay} />
+                  ) : null}
                   <View style={styles.artGrid}>
                     {Array.from({ length: 6 }, (_, line) => (
                       <View
@@ -472,6 +493,16 @@ const styles = StyleSheet.create({
     padding: 14,
     overflow: 'hidden',
     justifyContent: 'space-between',
+    zIndex: 2,
+  },
+  cardBackgroundOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(247, 246, 240, 0.42)',
+    zIndex: 1,
+  },
+  featuredMediaOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(23, 44, 38, 0.28)',
   },
   artGrid: {
     ...StyleSheet.absoluteFill,
@@ -512,6 +543,7 @@ const styles = StyleSheet.create({
   },
   featuredDetails: {
     padding: 13,
+    zIndex: 2,
   },
   compactDetails: {
     flex: 1,
@@ -519,6 +551,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 10,
     paddingHorizontal: 12,
+    zIndex: 2,
   },
   compactIcon: {
     width: 46,
@@ -527,6 +560,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
+    zIndex: 2,
   },
   eventHeadingRow: {
     flexDirection: 'row',

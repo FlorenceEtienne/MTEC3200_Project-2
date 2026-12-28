@@ -2,6 +2,7 @@ export type EventCategory = 'Workshop' | 'Gathering' | 'Social';
 export type PublicationStatus = 'draft' | 'published';
 export type ReminderTiming = 'day-before' | 'morning-of';
 export type EventCreator = 'maya-rivera' | 'other-organizer';
+export type EventMediaType = 'image' | 'gif' | 'video';
 
 export type Reminder = {
   /** Identifies the event that will trigger the reminder. */
@@ -36,6 +37,14 @@ export type SampleEvent = {
   description: string;
   /** An optional flyer or image URL for the event card and sharing. */
   flyerUrl: string | null;
+  /** The type of optional media shown with the event. */
+  mediaType: EventMediaType | null;
+  /** A URL for optional event media, including an image, GIF, or video. */
+  mediaUrl: string | null;
+  /** An optional themed background image URL used on event cards. */
+  cardBackgroundUrl: string | null;
+  /** An optional themed background image URL used on event details. */
+  detailBackgroundUrl: string | null;
   /** An optional external registration or information link. */
   externalLink: string | null;
   /** The approved campus organization or department publishing the event. */
@@ -67,6 +76,10 @@ export const sampleEvents: SampleEvent[] = [
     description:
       'Learn basic zine-making, make a mini publication, and meet peers interested in design.',
     flyerUrl: '/flyers/cut-paste-create.png',
+    mediaType: null,
+    mediaUrl: null,
+    cardBackgroundUrl: null,
+    detailBackgroundUrl: null,
     externalLink: null,
     organizer: 'City Tech Art and Design Club',
     createdBy: 'maya-rivera',
@@ -87,6 +100,10 @@ export const sampleEvents: SampleEvent[] = [
     description:
       'Drop in for free coffee, casual conversation, and a chance to connect with students across majors.',
     flyerUrl: null,
+    mediaType: null,
+    mediaUrl: null,
+    cardBackgroundUrl: null,
+    detailBackgroundUrl: null,
     externalLink: null,
     organizer: 'Student Life Office',
     createdBy: 'other-organizer',
@@ -107,6 +124,10 @@ export const sampleEvents: SampleEvent[] = [
     description:
       'Watch an independent short-film showcase outdoors and join a short discussion after the screening.',
     flyerUrl: '/flyers/film-on-the-lawn.png',
+    mediaType: null,
+    mediaUrl: null,
+    cardBackgroundUrl: null,
+    detailBackgroundUrl: null,
     externalLink: 'https://example.org/city-tech-film-night',
     organizer: 'Campus Film Society',
     createdBy: 'other-organizer',

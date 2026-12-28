@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -10,6 +11,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -62,7 +64,7 @@ export default function EventDetailsScreen() {
   const activeEvent = event;
   const accent = activeEvent.category === 'Workshop' ? palette.accent : '#e8ece5';
 
-  const eventLink = `https://campusloop.example/events/${activeEvent.id}`;
+  const eventLink = activeEvent.externalLink ?? `https://campusloop.example/events/${activeEvent.id}`;
 
   async function copyEventLink() {
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -152,6 +154,16 @@ export default function EventDetailsScreen() {
 
   return (
     <View style={styles.screen}>
+      {activeEvent.detailBackgroundUrl ? (
+        <>
+          <Image
+            source={{ uri: activeEvent.detailBackgroundUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
+          <View style={styles.detailBackgroundOverlay} />
+        </>
+      ) : null}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable
           accessibilityRole="button"
@@ -175,6 +187,16 @@ export default function EventDetailsScreen() {
           { paddingBottom: insets.bottom + BottomTabInset + 24 },
         ]}>
         <View style={[styles.hero, { backgroundColor: accent }]}>
+          {activeEvent.mediaType !== 'video' && activeEvent.mediaUrl ? (
+            <>
+              <Image
+                source={{ uri: activeEvent.mediaUrl }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+              />
+              <View style={styles.heroMediaOverlay} />
+            </>
+          ) : null}
           <Text style={styles.category}>{event.organizer.toUpperCase()}</Text>
           <Text style={styles.eventTitle}>{event.title}</Text>
           <Text style={styles.heroCategory}>{event.category.toUpperCase()}</Text>
@@ -239,6 +261,44 @@ export default function EventDetailsScreen() {
           <Text style={styles.description}>
             {event.description}
           </Text>
+
+          {(activeEvent.mediaType === 'video' && activeEvent.mediaUrl) ||
+          activeEvent.externalLink ? (
+            <View style={styles.linkRow}>
+              {activeEvent.mediaType === 'video' && activeEvent.mediaUrl ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => Linking.openURL(activeEvent.mediaUrl as string)}
+                  style={({ pressed }) => [
+                    styles.linkButton,
+                    pressed && styles.pressed,
+                  ]}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{ ios: 'play.circle', android: 'play_circle', web: 'play_circle' }}
+                    size={17}
+                  />
+                  <Text style={styles.linkButtonText}>Open event video</Text>
+                </Pressable>
+              ) : null}
+              {activeEvent.externalLink ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => Linking.openURL(activeEvent.externalLink as string)}
+                  style={({ pressed }) => [
+                    styles.linkButton,
+                    pressed && styles.pressed,
+                  ]}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{ ios: 'link', android: 'link', web: 'link' }}
+                    size={17}
+                  />
+                  <Text style={styles.linkButtonText}>Open event link</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
 
           <Pressable
             accessibilityRole="button"
@@ -424,12 +484,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  detailBackgroundOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(247, 246, 240, 0.82)',
+    zIndex: 1,
+  },
   header: {
     height: 96,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
+    zIndex: 3,
   },
   backButton: {
     width: 38,
@@ -447,6 +513,7 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+    zIndex: 2,
   },
   content: {
     width: '100%',
@@ -460,12 +527,17 @@ const styles = StyleSheet.create({
     padding: 18,
     overflow: 'hidden',
   },
+  heroMediaOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(23, 44, 38, 0.28)',
+  },
   category: {
     color: palette.muted,
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.8,
     maxWidth: '72%',
+    zIndex: 2,
   },
   eventTitle: {
     color: palette.ink,
@@ -474,6 +546,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     maxWidth: '72%',
     marginTop: 20,
+    zIndex: 2,
   },
   heroCategory: {
     color: palette.ink,
@@ -481,11 +554,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 1,
     marginTop: 8,
+    zIndex: 2,
   },
   cardMark: {
     position: 'absolute',
     right: 18,
     top: 48,
+    zIndex: 2,
   },
   details: {
     paddingHorizontal: 20,
@@ -538,6 +613,26 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 23,
     marginTop: 8,
+  },
+  linkRow: {
+    gap: 8,
+    marginTop: 14,
+  },
+  linkButton: {
+    minHeight: 46,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: palette.line,
+    backgroundColor: palette.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  linkButtonText: {
+    color: palette.ink,
+    fontSize: 14,
+    fontWeight: '800',
   },
   primaryButton: {
     height: 50,

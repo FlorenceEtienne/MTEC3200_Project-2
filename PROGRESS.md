@@ -13,6 +13,10 @@
 
 ## 2026-12-27
 
+- Added Milestone 5 image, GIF, and video link handling to the organizer event editor.
+- Added optional themed card backgrounds to both guest and attendee event feeds and optional themed detail backgrounds to event detail screens.
+- Updated event media, card background, and detail background fields to persist with organizer event changes.
+
 - Fixed the Home tab route and made event cards open their event details.
 - Added explicit Create account and Log in actions to the account menu, routing each directly to its matching form.
 - Removed nested buttons from the menu overlay to prevent web interaction errors.
