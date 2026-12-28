@@ -5,6 +5,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset } from '@/constants/theme';
+import { formatEventTime } from '../../../lib/event-format';
 import { sampleEvents, type SampleEvent } from '../../../lib/sample-data';
 import { deletePersistedEvent } from '../../../lib/event-store';
 
@@ -23,14 +24,6 @@ function formatDate(date: string) {
     day: 'numeric',
     year: 'numeric',
   }).format(new Date(`${date}T12:00:00`));
-}
-
-function formatTime(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  return new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(2027, 0, 1, hours, minutes));
 }
 
 export default function OrganizerDashboard() {
@@ -127,7 +120,7 @@ export default function OrganizerDashboard() {
                     size={13}
                   />
                   <Text style={styles.cardText}>
-                    {formatDate(event.date)}, {formatTime(event.startTime)}
+                    {formatDate(event.date)}, {formatEventTime(event.startTime)}
                   </Text>
                 </View>
                 <View style={styles.cardLine}>
@@ -213,7 +206,7 @@ export default function OrganizerDashboard() {
                         size={13}
                       />
                       <Text style={styles.cardText}>
-                        {formatDate(event.date)}, {formatTime(event.startTime)}
+                        {formatDate(event.date)}, {formatEventTime(event.startTime)}
                       </Text>
                     </View>
                     <View style={styles.cardLine}>

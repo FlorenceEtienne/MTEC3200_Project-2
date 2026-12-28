@@ -46,3 +46,5 @@
 - Saved attendee display names locally so returning logins can show the same name in the account menu.
 - Updated attendee logout to return to the scanner landing screen, matching organizer logout.
 - Split sign-up and login into separate screens, keeping account type selection first and routing guest home actions to the matching form.
+- Fixed event-detail TypeScript errors by preserving the validated event in callbacks after the not-found guard.
+- Prevented event-feed rendering errors from invalid event times with validated shared formatting and organizer-form time validation.

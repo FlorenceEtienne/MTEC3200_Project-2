@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
+import { formatEventTime } from '../../../lib/event-format';
 import { sampleEvents } from '../../../lib/sample-data';
 import { updatePersistedEvent } from '../../../lib/event-store';
 
@@ -32,14 +33,6 @@ function formatDate(date: string) {
     month: 'long',
     day: 'numeric',
   }).format(new Date(`${date}T12:00:00`));
-}
-
-function formatTime(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  return new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(2027, 0, 1, hours, minutes));
 }
 
 export default function EventDetailsScreen() {
@@ -66,9 +59,10 @@ export default function EventDetailsScreen() {
     );
   }
 
-  const accent = event.category === 'Workshop' ? palette.accent : '#e8ece5';
+  const activeEvent = event;
+  const accent = activeEvent.category === 'Workshop' ? palette.accent : '#e8ece5';
 
-  const eventLink = `https://campusloop.example/events/${event.id}`;
+  const eventLink = `https://campusloop.example/events/${activeEvent.id}`;
 
   async function copyEventLink() {
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -76,16 +70,16 @@ export default function EventDetailsScreen() {
       setSavedMessage('Event link copied');
     } else {
       await Share.share({
-        title: event.title,
-        message: `${event.title}\n${formatDate(event.date)} at ${formatTime(event.startTime)}\n${event.location}\n${eventLink}`,
+        title: activeEvent.title,
+        message: `${activeEvent.title}\n${formatDate(activeEvent.date)} at ${formatEventTime(activeEvent.startTime)}\n${activeEvent.location}\n${eventLink}`,
         url: eventLink,
       });
     }
-    updatePersistedEvent(event.id, {
+    updatePersistedEvent(activeEvent.id, {
       share: {
-        eventId: event.id,
+        eventId: activeEvent.id,
         channel: 'copy-link',
-        viewCount: (event.share?.viewCount ?? 0) + 1,
+        viewCount: (activeEvent.share?.viewCount ?? 0) + 1,
       },
     });
     setActiveSheet(null);
@@ -93,22 +87,22 @@ export default function EventDetailsScreen() {
 
   async function shareEvent() {
     await Share.share({
-      title: event.title,
-      message: `${event.title}\n${formatDate(event.date)} at ${formatTime(event.startTime)}\n${event.location}\n${event.description}\n${eventLink}`,
+      title: activeEvent.title,
+      message: `${activeEvent.title}\n${formatDate(activeEvent.date)} at ${formatEventTime(activeEvent.startTime)}\n${activeEvent.location}\n${activeEvent.description}\n${eventLink}`,
       url: eventLink,
     });
-    updatePersistedEvent(event.id, {
+    updatePersistedEvent(activeEvent.id, {
       share: {
-        eventId: event.id,
+        eventId: activeEvent.id,
         channel: 'share-sheet',
-        viewCount: (event.share?.viewCount ?? 0) + 1,
+        viewCount: (activeEvent.share?.viewCount ?? 0) + 1,
       },
     });
     setActiveSheet(null);
   }
 
   function saveToCalendar() {
-    const start = new Date(`${event.date}T${event.startTime}:00`);
+    const start = new Date(`${activeEvent.date}T${activeEvent.startTime}:00`);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
     const toCalendarValue = (date: Date) =>
       date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -118,9 +112,9 @@ export default function EventDetailsScreen() {
       'BEGIN:VEVENT',
       `DTSTART:${toCalendarValue(start)}`,
       `DTEND:${toCalendarValue(end)}`,
-      `SUMMARY:${event.title}`,
-      `DESCRIPTION:${event.description}`,
-      `LOCATION:${event.location}`,
+      `SUMMARY:${activeEvent.title}`,
+      `DESCRIPTION:${activeEvent.description}`,
+      `LOCATION:${activeEvent.location}`,
       'END:VEVENT',
       'END:VCALENDAR',
     ].join('\r\n');
@@ -130,12 +124,12 @@ export default function EventDetailsScreen() {
       const downloadUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = downloadUrl;
-      link.download = `${event.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.ics`;
+      link.download = `${activeEvent.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.ics`;
       link.click();
       URL.revokeObjectURL(downloadUrl);
     } else {
       Share.share({
-        title: `Add ${event.title} to calendar`,
+        title: `Add ${activeEvent.title} to calendar`,
         message: calendar,
       });
     }
@@ -145,8 +139,8 @@ export default function EventDetailsScreen() {
 
   function setReminder(timing: 'day-before' | 'morning-of') {
     setReminderTiming(timing);
-    updatePersistedEvent(event.id, {
-      reminder: { eventId: event.id, timing },
+    updatePersistedEvent(activeEvent.id, {
+      reminder: { eventId: activeEvent.id, timing },
     });
     setSavedMessage(
       timing === 'day-before'
@@ -208,7 +202,7 @@ export default function EventDetailsScreen() {
             <View style={styles.detailCopy}>
               <Text style={styles.detailLabel}>DATE & TIME</Text>
               <Text style={styles.detailValue}>
-                {formatDate(event.date)} at {formatTime(event.startTime)}
+                {formatDate(event.date)} at {formatEventTime(event.startTime)}
               </Text>
             </View>
           </View>
@@ -321,7 +315,7 @@ export default function EventDetailsScreen() {
                 <View style={styles.sheetSummary}>
                   <Text style={styles.sheetSummaryTitle}>{event.title}</Text>
                   <Text style={styles.sheetSummaryText}>
-                    {formatDate(event.date)} at {formatTime(event.startTime)}
+                    {formatDate(event.date)} at {formatEventTime(event.startTime)}
                   </Text>
                   <Text style={styles.sheetSummaryText}>{event.location}</Text>
                 </View>

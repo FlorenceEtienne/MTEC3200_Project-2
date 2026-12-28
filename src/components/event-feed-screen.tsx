@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
+import { formatEventTime } from '../../lib/event-format';
 import { sampleEvents, type EventCategory } from '../../lib/sample-data';
 
 const categories = ['All events', 'Workshops', 'Gatherings', 'Social'];
@@ -44,14 +45,6 @@ function formatMonthDay(date: string) {
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(
     new Date(`${date}T12:00:00`)
   );
-}
-
-function formatTime(time: string) {
-  const [hours, minutes] = time.split(':').map(Number);
-  return new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(2027, 0, 1, hours, minutes));
 }
 
 function getCategoryIcon(category: EventCategory) {
@@ -252,7 +245,7 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
                     size={13}
                   />
                   <Text style={styles.cardDetailText}>
-                    {formatDate(event.date)}, {formatTime(event.startTime)}
+                    {formatDate(event.date)}, {formatEventTime(event.startTime)}
                   </Text>
                 </View>
                 <View style={styles.cardDetailRow}>

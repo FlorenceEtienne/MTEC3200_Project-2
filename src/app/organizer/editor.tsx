@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset } from '@/constants/theme';
+import { isValidEventTime } from '../../../lib/event-format';
 import { sampleEvents, type EventCategory } from '../../../lib/sample-data';
 import { addPersistedEvent, updatePersistedEvent } from '../../../lib/event-store';
 
@@ -30,6 +31,7 @@ export default function EventEditorScreen() {
   const [title, setTitle] = useState(existingEvent?.title ?? '');
   const [date, setDate] = useState(existingEvent?.date ?? '');
   const [time, setTime] = useState(existingEvent?.startTime ?? '');
+  const [timeError, setTimeError] = useState('');
   const [location, setLocation] = useState(existingEvent?.location ?? '');
   const [category, setCategory] = useState<EventCategory>(existingEvent?.category ?? 'Workshop');
   const [description, setDescription] = useState(existingEvent?.description ?? '');
@@ -37,6 +39,11 @@ export default function EventEditorScreen() {
 
   function saveEvent() {
     if (!title.trim() || !date.trim() || !time.trim() || !location.trim()) return;
+    if (!isValidEventTime(time)) {
+      setTimeError('Enter a valid time in 24-hour HH:MM format.');
+      return;
+    }
+    setTimeError('');
 
     if (existingEvent) {
       updatePersistedEvent(existingEvent.id, {
@@ -138,6 +145,11 @@ export default function EventEditorScreen() {
               placeholderTextColor="#9aa1a9"
               style={styles.input}
             />
+            {timeError ? (
+              <Text accessibilityLiveRegion="polite" style={styles.validationError}>
+                {timeError}
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -233,6 +245,7 @@ const styles = StyleSheet.create({
   subtitle: { color: palette.muted, fontSize: 14, marginTop: 4, marginBottom: 8 },
   field: { marginTop: 14 },
   label: { color: palette.ink, fontSize: 12, fontWeight: '700', marginBottom: 7 },
+  validationError: { color: '#b42318', fontSize: 12, marginTop: 6 },
   input: { height: 50, borderWidth: 1, borderColor: palette.line, borderRadius: 9, backgroundColor: palette.surface, paddingHorizontal: 14, color: palette.ink, fontSize: 15 },
   twoColumns: { flexDirection: 'row', gap: 10 },
   column: { flex: 1 },
