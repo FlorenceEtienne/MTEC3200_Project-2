@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +32,8 @@ function formatDate(date: string) {
 }
 
 export default function OrganizerDashboard() {
+  const { name } = useLocalSearchParams<{ name?: string }>();
+  const organizerName = name?.trim() || 'Maya Rivera';
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<SampleEvent | null>(null);
@@ -117,7 +119,12 @@ export default function OrganizerDashboard() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Create event"
-          onPress={() => router.push('/organizer/editor' as never)}
+          onPress={() =>
+            router.push({
+              pathname: '/organizer/editor',
+              params: { organizerName },
+            } as never)
+          }
           style={styles.createButton}>
           <Text style={styles.createIcon}>+</Text>
           <Text style={styles.createText}>Create event</Text>
@@ -233,7 +240,7 @@ export default function OrganizerDashboard() {
                   onPress={() =>
                     router.push({
                       pathname: '/organizer/editor',
-                      params: { id: String(event.id) },
+                      params: { id: String(event.id), organizerName },
                     } as never)
                   }
                   style={styles.actionButton}>
@@ -345,7 +352,7 @@ export default function OrganizerDashboard() {
                 />
               </View>
               <View>
-                <Text style={styles.profileName}>Maya Rivera</Text>
+                <Text style={styles.profileName}>{organizerName}</Text>
                 <Text style={styles.profileType}>Organizer account</Text>
               </View>
             </View>
@@ -382,7 +389,10 @@ export default function OrganizerDashboard() {
               accessibilityLabel="Browse campus events"
               onPress={() => {
                 setMenuOpen(false);
-                router.replace('/organizer' as never);
+                router.replace({
+                  pathname: '/organizer',
+                  params: { name: organizerName },
+                } as never);
               }}
               style={[styles.menuAction, styles.menuActionSecondary]}>
               <SymbolView

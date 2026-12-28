@@ -20,7 +20,8 @@ const palette = {
 const categories: EventCategory[] = ['Workshop', 'Gathering', 'Social'];
 
 export default function EventEditorScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, organizerName } = useLocalSearchParams<{ id?: string; organizerName?: string }>();
+  const resolvedOrganizerName = organizerName?.trim() || 'Maya Rivera';
   const existingEvent = useMemo(
     () => sampleEvents.find((event) => event.id === Number(id)),
     [id]
@@ -82,7 +83,7 @@ export default function EventEditorScreen() {
         cardBackgroundUrl: cardBackgroundUrl.trim() || null,
         detailBackgroundUrl: detailBackgroundUrl.trim() || null,
         externalLink: externalLink.trim() || null,
-        organizer: 'City Tech Student Organizations',
+        organizer: resolvedOrganizerName,
         createdBy: 'maya-rivera',
         publicationStatus: 'published',
         createdAt: now,
@@ -92,7 +93,10 @@ export default function EventEditorScreen() {
         share: null,
       });
     }
-    router.replace('/organizer/events' as never);
+    router.replace({
+      pathname: '/organizer/events',
+      params: { name: resolvedOrganizerName },
+    } as never);
   }
 
   return (

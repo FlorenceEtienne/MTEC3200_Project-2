@@ -56,17 +56,20 @@ function getCategoryIcon(category: EventCategory) {
 
 type EventFeedScreenProps = {
   attendeeName?: string;
+  organizerName?: string;
   accountType?: 'attendee' | 'organizer';
 };
 
-export function EventFeedScreen({ attendeeName, accountType }: EventFeedScreenProps) {
+export function EventFeedScreen({ attendeeName, organizerName, accountType }: EventFeedScreenProps) {
   const [activeCategory, setActiveCategory] = useState('All events');
   const [menuOpen, setMenuOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const isOrganizer = accountType === 'organizer';
   const isGuest = !isOrganizer && !attendeeName;
-  const profileName = isOrganizer ? 'Maya Rivera' : attendeeName?.trim() || 'Guest attendee';
+  const profileName = isOrganizer
+    ? organizerName?.trim() || 'Maya Rivera'
+    : attendeeName?.trim() || 'Guest attendee';
 
   const filteredEvents = useMemo(() => {
     const category = categoryByFilter[activeCategory];
@@ -84,6 +87,7 @@ export function EventFeedScreen({ attendeeName, accountType }: EventFeedScreenPr
         id: String(eventId),
         ...(attendeeName ? { attendeeName } : {}),
         ...(isOrganizer ? { viewerType: 'organizer' } : {}),
+        ...(organizerName ? { organizerName } : {}),
       },
     });
   }
@@ -391,7 +395,10 @@ export function EventFeedScreen({ attendeeName, accountType }: EventFeedScreenPr
                   onPress={() => {
                     setMenuOpen(false);
                     if (isOrganizer) {
-                      router.push('/organizer/events' as never);
+                      router.push({
+                        pathname: '/organizer/events',
+                        params: organizerName ? { name: organizerName } : {},
+                      } as never);
                       return;
                     }
                     router.push({

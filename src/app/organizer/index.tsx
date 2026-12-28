@@ -1,5 +1,7 @@
 import { EventFeedScreen } from '@/components/event-feed-screen';
+import { useLocalSearchParams } from 'expo-router';
 
 export default function OrganizerHomeScreen() {
-  return <EventFeedScreen accountType="organizer" />;
+  const { name } = useLocalSearchParams<{ name?: string }>();
+  return <EventFeedScreen accountType="organizer" organizerName={name} />;
 }

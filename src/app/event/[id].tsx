@@ -68,10 +68,11 @@ function EventVideo({
 }
 
 export default function EventDetailsScreen() {
-  const { id, attendeeName, viewerType } = useLocalSearchParams<{
+  const { id, attendeeName, viewerType, organizerName } = useLocalSearchParams<{
     id: string;
     attendeeName?: string;
     viewerType?: string;
+    organizerName?: string;
   }>();
   const event = sampleEvents.find((item) => item.id === Number(id));
   const eventId = event?.id;
@@ -163,7 +164,9 @@ export default function EventDetailsScreen() {
         eventId: activeEvent.id,
         eventTitle: activeEvent.title,
         organizerId: activeEvent.createdBy,
-        submittedBy: isOrganizerView ? 'Maya Rivera' : attendeeName?.trim() || 'Guest attendee',
+        submittedBy: isOrganizerView
+          ? organizerName?.trim() || 'Maya Rivera'
+          : attendeeName?.trim() || 'Guest attendee',
         reason: reportReason,
         details: reportDetails,
       });

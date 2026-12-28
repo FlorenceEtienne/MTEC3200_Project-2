@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { loadAccountName, saveAccountName } from '../../lib/account-store';
 import { loadAttendeeName, saveAttendeeName } from '../../lib/attendee-store';
 
 type AccountType = 'Attendee' | 'Organizer';
@@ -43,27 +44,38 @@ export function AccountFormScreen({ accountType, mode }: AccountFormScreenProps)
   const isSignup = mode === 'signup';
 
   async function handleSubmit() {
-    if (accountType === 'Organizer') {
-      router.replace('/organizer' as never);
-      return;
-    }
-
     const normalizedEmail = email.trim();
     try {
-      let attendeeName = name.trim();
+      let accountName = name.trim();
+      const accountTypeKey = accountType === 'Organizer' ? 'organizer' : 'attendee';
       if (isSignup) {
-        attendeeName ||= getNameFromEmail(normalizedEmail);
+        accountName ||= getNameFromEmail(normalizedEmail);
         if (normalizedEmail) {
-          await saveAttendeeName(normalizedEmail, attendeeName);
+          await saveAccountName(accountTypeKey, normalizedEmail, accountName);
+          if (accountType === 'Attendee') {
+            await saveAttendeeName(normalizedEmail, accountName);
+          }
         }
       } else {
-        attendeeName =
-          (normalizedEmail ? await loadAttendeeName(normalizedEmail) : null) ||
+        accountName =
+          (normalizedEmail
+            ? (await loadAccountName(accountTypeKey, normalizedEmail)) ||
+              (accountType === 'Attendee' ? await loadAttendeeName(normalizedEmail) : null)
+            : null) ||
           getNameFromEmail(normalizedEmail);
       }
+
+      if (accountType === 'Organizer') {
+        router.replace({
+          pathname: '/organizer',
+          params: { name: accountName },
+        } as never);
+        return;
+      }
+
       router.replace({
         pathname: '/attendee',
-        params: { name: attendeeName },
+        params: { name: accountName },
       } as never);
     } catch {
       setSubmitError('We could not access your attendee details. Please try again.');
