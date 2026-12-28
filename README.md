@@ -2,7 +2,7 @@
 
 PocketShare is a mobile-first event discovery app for students and employees.
 
-**Live link:** [Vercel URL, Expo link, or demo video]
+**Live link:** [DEMO](https://drive.google.com/file/d/1uf2OAWAG9et7wS2UoLs15Kh6K3-Ndbks/view?usp=sharing)
 
 ## Team
 
