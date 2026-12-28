@@ -18,6 +18,7 @@ type EventCollectionMode = 'recent' | 'saved';
 type EventCollectionScreenProps = {
   mode: EventCollectionMode;
   attendeeName?: string;
+  viewerType?: 'attendee' | 'organizer';
 };
 
 const palette = {
@@ -37,7 +38,11 @@ function formatDate(date: string) {
   }).format(new Date(`${date}T12:00:00`));
 }
 
-export function EventCollectionScreen({ mode, attendeeName }: EventCollectionScreenProps) {
+export function EventCollectionScreen({
+  mode,
+  attendeeName,
+  viewerType,
+}: EventCollectionScreenProps) {
   const [eventIds, setEventIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -93,8 +98,15 @@ export function EventCollectionScreen({ mode, attendeeName }: EventCollectionScr
     router.push({
       pathname: '/event/[id]',
       params: attendeeName
-        ? { id: String(eventId), attendeeName }
-        : { id: String(eventId) },
+        ? {
+            id: String(eventId),
+            attendeeName,
+            ...(viewerType === 'organizer' ? { viewerType } : {}),
+          }
+        : {
+            id: String(eventId),
+            ...(viewerType === 'organizer' ? { viewerType } : {}),
+          },
     });
   }
 

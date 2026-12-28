@@ -59,23 +59,23 @@ The one flow that must work from start to finish.
 
 - **User type:** Attendee
 - **Purpose:** Surface relevant upcoming events in a scannable feed.
-- **Elements:** Page title, category filters, weekly grouping, event cards, and account menu with links to recently viewed and saved events.
+- **Elements:** Page title, category filters, weekly grouping, event cards, and a role-aware account menu. Attendees can open recently viewed and saved events; organizers can open recently viewed and Your events; guests see account actions only.
 - **Main action:** Open an event.
 - **Leads to:** Event details.
 
 **Event details**
 
-- **User type:** Attendee
+- **User type:** Attendee, guest, or organizer
 - **Purpose:** Provide all essential event information at a glance.
-- **Elements:** Title, date, time, location, category, description, event link or flyer, attendance actions, bookmark control, and report action.
+- **Elements:** Title, date, time, location, category, description, event link or flyer, and attendance actions. Attendee and guest views include a bookmark control and report action; the organizer view omits both.
 - **Main action:** Add the event to a calendar, set a reminder, share it, bookmark it, or report it.
 - **Leads to:** Calendar, reminder, sharing, or event report flow.
 
 **Recently viewed events**
 
-- **User type:** Attendee
-- **Purpose:** Help attendees quickly return to event details they have opened before.
-- **Elements:** Events the attendee has viewed, ordered with the most recently viewed first, and an empty state when no events have been viewed.
+- **User type:** Attendee or organizer
+- **Purpose:** Help users quickly return to event details they have opened before.
+- **Elements:** Events the user has viewed, ordered with the most recently viewed first, and an empty state when no events have been viewed.
 - **Main action:** Open an event.
 - **Leads to:** Event details.
 
@@ -106,7 +106,7 @@ The one flow that must work from start to finish.
 **Your events / Organizer dashboard**
 
 - **User type:** Organizer
-- **Purpose:** Let organizers manage events they have published.
+- **Purpose:** Provide an event-management panel reachable from the organizer event-feed menu.
 - **Elements:** Published event cards, create event action, edit action, delete action, and reports submitted for the organizer's events.
 - **Main action:** Create or edit an event, or open a submitted report.
 - **Leads to:** Event editor, delete confirmation, or report details.
@@ -148,8 +148,8 @@ The one flow that must work from start to finish.
 - Organizer account creation, login, event creation, editing, and deletion.
 - Basic event feed and category browsing.
 - Event reports submitted from event details and available for review by the event's organizer.
-- Recently viewed events accessible from the attendee menu.
-- Event bookmarks from event details and a saved events panel accessible from the attendee menu.
+- Recently viewed events accessible from attendee and organizer menus.
+- Event bookmarks from event details and a saved events panel accessible from the attendee menu, not the guest menu.
 
 **Nice to have, but not MVP:**
 

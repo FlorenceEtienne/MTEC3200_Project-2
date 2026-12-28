@@ -92,7 +92,7 @@ export default function EventEditorScreen() {
         share: null,
       });
     }
-    router.replace('/organizer' as never);
+    router.replace('/organizer/events' as never);
   }
 
   return (

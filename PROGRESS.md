@@ -14,6 +14,8 @@
 ## 2026-12-27
 
 - Implemented milestone 6 with persisted event bookmarks and recent views, report submission on event details, organizer report review and status updates, and menu-linked Recently viewed and Saved events screens.
+- Updated role-based home navigation so guests see no activity links, organizers share the event feed with attendees, and organizer event management is reachable from the menu.
+- Added organizer-only recently viewed navigation and hid attendee bookmark/report controls on organizer event details.
 - Updated the attendee menu to use the same bottom-positioned red Log out action style as the organizer menu.
 - Added sample detail backgrounds to all three events.
 - Clarified that only event details should use the themed background samples; Event 1 retains its preview image.

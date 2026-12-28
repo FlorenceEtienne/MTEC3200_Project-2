@@ -26,6 +26,7 @@ export default function RootLayout() {
         <Stack.Screen name="signup" />
         <Stack.Screen name="login" />
         <Stack.Screen name="organizer/index" />
+        <Stack.Screen name="organizer/events" />
         <Stack.Screen name="organizer/editor" />
       </Stack>
     </ThemeProvider>

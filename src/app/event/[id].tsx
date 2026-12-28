@@ -47,7 +47,11 @@ function formatDate(date: string) {
 }
 
 export default function EventDetailsScreen() {
-  const { id, attendeeName } = useLocalSearchParams<{ id: string; attendeeName?: string }>();
+  const { id, attendeeName, viewerType } = useLocalSearchParams<{
+    id: string;
+    attendeeName?: string;
+    viewerType?: string;
+  }>();
   const event = sampleEvents.find((item) => item.id === Number(id));
   const eventId = event?.id;
   const insets = useSafeAreaInsets();
@@ -107,6 +111,7 @@ export default function EventDetailsScreen() {
   }
 
   const activeEvent = event;
+  const isOrganizerView = viewerType === 'organizer';
   const activityReady = bookmarkedEventId === activeEvent.id;
   const accent = activeEvent.category === 'Workshop' ? palette.accent : '#e8ece5';
 
@@ -429,51 +434,55 @@ export default function EventDetailsScreen() {
             <Text style={styles.shareButtonText}>Share this event</Text>
           </Pressable>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark this event'}
-            accessibilityState={{ selected: isBookmarked }}
-            disabled={!activityReady}
-            onPress={toggleBookmark}
-            style={({ pressed }) => [
-              styles.bookmarkButton,
-              !activityReady && styles.disabled,
-              pressed && styles.pressed,
-            ]}>
-            <SymbolView
-              tintColor={palette.ink}
-              name={{
-                ios: isBookmarked ? 'bookmark.fill' : 'bookmark',
-                android: 'bookmark',
-                web: 'bookmark',
-              }}
-              size={17}
-            />
-            <Text style={styles.bookmarkButtonText}>
-              {isBookmarked ? 'Saved to your events' : 'Save this event'}
-            </Text>
-          </Pressable>
+          {!isOrganizerView ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark this event'}
+                accessibilityState={{ selected: isBookmarked }}
+                disabled={!activityReady}
+                onPress={toggleBookmark}
+                style={({ pressed }) => [
+                  styles.bookmarkButton,
+                  !activityReady && styles.disabled,
+                  pressed && styles.pressed,
+                ]}>
+                <SymbolView
+                  tintColor={palette.ink}
+                  name={{
+                    ios: isBookmarked ? 'bookmark.fill' : 'bookmark',
+                    android: 'bookmark',
+                    web: 'bookmark',
+                  }}
+                  size={17}
+                />
+                <Text style={styles.bookmarkButtonText}>
+                  {isBookmarked ? 'Saved to your events' : 'Save this event'}
+                </Text>
+              </Pressable>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setReportReason(null);
-              setReportDetails('');
-              setReportError('');
-              setActiveSheet('report');
-            }}
-            style={({ pressed }) => [styles.reportButton, pressed && styles.pressed]}>
-            <SymbolView
-              tintColor="#9b3c36"
-              name={{ ios: 'exclamationmark.bubble', android: 'flag', web: 'flag' }}
-              size={17}
-            />
-            <Text style={styles.reportButtonText}>Report this event</Text>
-          </Pressable>
-          {activityError ? (
-            <Text accessibilityLiveRegion="polite" style={styles.activityError}>
-              {activityError}
-            </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setReportReason(null);
+                  setReportDetails('');
+                  setReportError('');
+                  setActiveSheet('report');
+                }}
+                style={({ pressed }) => [styles.reportButton, pressed && styles.pressed]}>
+                <SymbolView
+                  tintColor="#9b3c36"
+                  name={{ ios: 'exclamationmark.bubble', android: 'flag', web: 'flag' }}
+                  size={17}
+                />
+                <Text style={styles.reportButtonText}>Report this event</Text>
+              </Pressable>
+              {activityError ? (
+                <Text accessibilityLiveRegion="polite" style={styles.activityError}>
+                  {activityError}
+                </Text>
+              ) : null}
+            </>
           ) : null}
         </View>
       </ScrollView>
@@ -485,7 +494,7 @@ export default function EventDetailsScreen() {
       ) : null}
 
       <Modal
-        visible={activeSheet !== null}
+        visible={activeSheet !== null && !(isOrganizerView && activeSheet === 'report')}
         transparent
         animationType="fade"
         onRequestClose={() => setActiveSheet(null)}>

@@ -54,11 +54,19 @@ function getCategoryIcon(category: EventCategory) {
   return 'sparkles';
 }
 
-export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
+type EventFeedScreenProps = {
+  attendeeName?: string;
+  accountType?: 'attendee' | 'organizer';
+};
+
+export function EventFeedScreen({ attendeeName, accountType }: EventFeedScreenProps) {
   const [activeCategory, setActiveCategory] = useState('All events');
   const [menuOpen, setMenuOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const isOrganizer = accountType === 'organizer';
+  const isGuest = !isOrganizer && !attendeeName;
+  const profileName = isOrganizer ? 'Maya Rivera' : attendeeName?.trim() || 'Guest attendee';
 
   const filteredEvents = useMemo(() => {
     const category = categoryByFilter[activeCategory];
@@ -68,6 +76,17 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
   }, [activeCategory]);
 
   const contentPadding = width >= MaxContentWidth ? (width - MaxContentWidth) / 2 : 20;
+
+  function openEvent(eventId: number) {
+    router.push({
+      pathname: '/event/[id]',
+      params: {
+        id: String(eventId),
+        ...(attendeeName ? { attendeeName } : {}),
+        ...(isOrganizer ? { viewerType: 'organizer' } : {}),
+      },
+    });
+  }
 
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
@@ -111,7 +130,9 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
           },
         ]}
         showsVerticalScrollIndicator={false}>
-        <Text style={styles.eyebrow}>ATTENDEE / DISCOVER</Text>
+        <Text style={styles.eyebrow}>
+          {isOrganizer ? 'ORGANIZER / DISCOVER' : 'ATTENDEE / DISCOVER'}
+        </Text>
         <Text style={styles.title}>Campus events</Text>
         <Text style={styles.subtitle}>
           Find something worth stepping out for.
@@ -164,14 +185,7 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
               key={event.id}
               accessibilityRole="button"
               accessibilityLabel={`Open ${event.title} event`}
-              onPress={() =>
-                router.push({
-                  pathname: '/event/[id]',
-                  params: attendeeName
-                    ? { id: String(event.id), attendeeName }
-                    : { id: String(event.id) },
-                })
-              }
+              onPress={() => openEvent(event.id)}
               style={({ pressed }) => [
                 styles.eventCard,
                 featured ? styles.featuredCard : styles.compactCard,
@@ -334,54 +348,76 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
               </View>
               <View>
                 <Text style={styles.profileName}>
-                  {attendeeName?.trim() || 'Guest attendee'}
+                  {profileName}
                 </Text>
                 <Text style={styles.profileType}>
-                  {attendeeName ? 'Attendee account' : 'Guest attendee'}
+                  {isOrganizer
+                    ? 'Organizer account'
+                    : attendeeName
+                      ? 'Attendee account'
+                      : 'Guest attendee'}
                 </Text>
               </View>
             </View>
 
-            <Text style={styles.menuSection}>YOUR ACTIVITY</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Recently viewed events"
-              onPress={() => {
-                setMenuOpen(false);
-                router.push({
-                  pathname: '/events/recent',
-                  params: attendeeName ? { attendeeName } : {},
-                } as never);
-              }}
-              style={styles.menuItem}>
-              <SymbolView
-                tintColor={palette.ink}
-                name={{ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }}
-                size={17}
-              />
-              <Text style={styles.menuItemText}>Recently viewed</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Saved events"
-              onPress={() => {
-                setMenuOpen(false);
-                router.push({
-                  pathname: '/events/saved',
-                  params: attendeeName ? { attendeeName } : {},
-                } as never);
-              }}
-              style={[styles.menuItem, styles.menuItemSecondary]}>
-              <SymbolView
-                tintColor={palette.ink}
-                name={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }}
-                size={17}
-              />
-              <Text style={styles.menuItemText}>Saved events</Text>
-            </Pressable>
+            {!isGuest ? (
+              <>
+                <Text style={styles.menuSection}>YOUR ACTIVITY</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Recently viewed events"
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({
+                      pathname: '/events/recent',
+                      params: isOrganizer
+                        ? { viewerType: 'organizer' }
+                        : attendeeName
+                          ? { attendeeName }
+                          : {},
+                    } as never);
+                  }}
+                  style={styles.menuItem}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }}
+                    size={17}
+                  />
+                  <Text style={styles.menuItemText}>Recently viewed</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={isOrganizer ? 'Your events' : 'Saved events'}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    if (isOrganizer) {
+                      router.push('/organizer/events' as never);
+                      return;
+                    }
+                    router.push({
+                      pathname: '/events/saved',
+                      params: attendeeName ? { attendeeName } : {},
+                    } as never);
+                  }}
+                  style={[styles.menuItem, styles.menuItemSecondary]}>
+                  <SymbolView
+                    tintColor={palette.ink}
+                    name={{
+                      ios: isOrganizer ? 'calendar' : 'bookmark',
+                      android: isOrganizer ? 'calendar_today' : 'bookmark',
+                      web: isOrganizer ? 'calendar_today' : 'bookmark',
+                    }}
+                    size={17}
+                  />
+                  <Text style={styles.menuItemText}>
+                    {isOrganizer ? 'Your events' : 'Saved events'}
+                  </Text>
+                </Pressable>
+              </>
+            ) : null}
 
             <Text style={styles.menuSection}>ACCOUNT</Text>
-            {attendeeName ? (
+            {isOrganizer || attendeeName ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Log out"
