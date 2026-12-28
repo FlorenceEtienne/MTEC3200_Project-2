@@ -12,7 +12,19 @@ export async function loadPersistedEvents() {
     const parsedEvents = JSON.parse(storedEvents) as SampleEvent[];
     if (!Array.isArray(parsedEvents)) return;
 
-    sampleEvents.splice(0, sampleEvents.length, ...parsedEvents);
+    const mergedEvents = parsedEvents.map((storedEvent) => {
+      const curatedEvent = sampleEvents.find((event) => event.id === storedEvent.id);
+      if (!curatedEvent) return storedEvent;
+
+      return {
+        ...curatedEvent,
+        ...storedEvent,
+        cardBackgroundUrl: null,
+        detailBackgroundUrl: storedEvent.detailBackgroundUrl || curatedEvent.detailBackgroundUrl,
+      };
+    });
+
+    sampleEvents.splice(0, sampleEvents.length, ...mergedEvents);
   } catch {
     // Keep the curated sample data when persisted data is unavailable or invalid.
   }

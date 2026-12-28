@@ -1,10 +1,15 @@
 import { SymbolView } from 'expo-symbols';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset } from '@/constants/theme';
+import {
+  loadOrganizerEventReports,
+  markEventReportReviewed,
+  type EventReport,
+} from '../../../lib/event-activity-store';
 import { formatEventTime } from '../../../lib/event-format';
 import { sampleEvents, type SampleEvent } from '../../../lib/sample-data';
 import { deletePersistedEvent } from '../../../lib/event-store';
@@ -30,14 +35,54 @@ export default function OrganizerDashboard() {
   const insets = useSafeAreaInsets();
   const [menuOpen, setMenuOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<SampleEvent | null>(null);
+  const [eventReports, setEventReports] = useState<EventReport[]>([]);
+  const [reportError, setReportError] = useState('');
   const publishedEvents = sampleEvents.filter((event) => event.publicationStatus === 'published');
   const yourEvents = publishedEvents.filter((event) => event.createdBy === 'maya-rivera');
   const otherEvents = publishedEvents.filter((event) => event.createdBy === 'other-organizer');
+
+  useFocusEffect(
+    useCallback(() => {
+      let isCurrent = true;
+      setReportError('');
+      loadOrganizerEventReports('maya-rivera')
+        .then((reports) => {
+          if (isCurrent) setEventReports(reports);
+        })
+        .catch((error: unknown) => {
+          if (isCurrent) {
+            setReportError(
+              error instanceof Error ? error.message : 'Event reports could not be loaded.'
+            );
+          }
+        });
+
+      return () => {
+        isCurrent = false;
+      };
+    }, [])
+  );
 
   function deleteEvent() {
     if (!eventToDelete) return;
     deletePersistedEvent(eventToDelete.id);
     setEventToDelete(null);
+  }
+
+  async function markReportReviewed(report: EventReport) {
+    setReportError('');
+    try {
+      await markEventReportReviewed(report.id, 'maya-rivera');
+      setEventReports((reports) =>
+        reports.map((currentReport) =>
+          currentReport.id === report.id ? { ...currentReport, status: 'reviewed' } : currentReport
+        )
+      );
+    } catch (error) {
+      setReportError(
+        error instanceof Error ? error.message : 'This report could not be marked as reviewed.'
+      );
+    }
   }
 
   return (
@@ -77,6 +122,54 @@ export default function OrganizerDashboard() {
           <Text style={styles.createIcon}>+</Text>
           <Text style={styles.createText}>Create event</Text>
         </Pressable>
+
+        <Text style={styles.sectionTitle}>EVENT REPORTS</Text>
+        <Text style={styles.eventCount}>
+          {eventReports.filter((report) => report.status === 'new').length} new
+        </Text>
+        {reportError ? (
+          <Text accessibilityLiveRegion="polite" style={styles.reportError}>
+            {reportError}
+          </Text>
+        ) : null}
+        {eventReports.length === 0 && !reportError ? (
+          <Text style={styles.emptyMessage}>No reports have been submitted for your events.</Text>
+        ) : null}
+        {eventReports.map((report) => (
+          <View key={report.id} style={styles.reportCard}>
+            <View style={styles.reportHeader}>
+              <Text style={styles.reportEventTitle}>{report.eventTitle}</Text>
+              <Text
+                style={[
+                  styles.reportStatus,
+                  report.status === 'reviewed' && styles.reportStatusReviewed,
+                ]}>
+                {report.status === 'new' ? 'NEW' : 'REVIEWED'}
+              </Text>
+            </View>
+            <Text style={styles.reportReason}>{report.reason}</Text>
+            {report.details ? <Text style={styles.reportDetails}>{report.details}</Text> : null}
+            <Text style={styles.reportDate}>
+              Submitted {new Intl.DateTimeFormat('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+              }).format(new Date(report.submittedAt))}
+              {` · ${report.submittedBy}`}
+            </Text>
+            {report.status === 'new' ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Mark report for ${report.eventTitle} as reviewed`}
+                onPress={() => markReportReviewed(report)}
+                style={({ pressed }) => [styles.reviewButton, pressed && styles.pressed]}>
+                <Text style={styles.reviewButtonText}>Mark as reviewed</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ))}
 
         <Text style={styles.sectionTitle}>YOUR PUBLISHED EVENTS</Text>
         <Text style={styles.eventCount}>
@@ -342,6 +435,18 @@ const styles = StyleSheet.create({
   otherSectionTitle: { marginTop: 28 },
   eventCount: { color: palette.muted, fontSize: 12, position: 'absolute', right: 20, marginTop: 20 },
   eventCard: { backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderRadius: 12, marginTop: 12, overflow: 'hidden' },
+  pressed: { opacity: 0.72 },
+  reportCard: { backgroundColor: palette.surface, borderColor: palette.line, borderWidth: 1, borderRadius: 12, marginTop: 12, padding: 14 },
+  reportHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  reportEventTitle: { flex: 1, color: palette.ink, fontSize: 14, fontWeight: '800' },
+  reportStatus: { color: '#9b3c36', fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
+  reportStatusReviewed: { color: palette.muted },
+  reportReason: { color: palette.ink, fontSize: 13, fontWeight: '700', marginTop: 8 },
+  reportDetails: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 6 },
+  reportDate: { color: palette.muted, fontSize: 10, marginTop: 8 },
+  reportError: { color: '#b42318', fontSize: 12, lineHeight: 18, marginTop: 8 },
+  reviewButton: { height: 38, borderRadius: 8, backgroundColor: '#e8ece5', alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+  reviewButtonText: { color: palette.ink, fontSize: 12, fontWeight: '800' },
   artwork: { height: 148, backgroundColor: '#ebe5f6', padding: 14, justifyContent: 'space-between', overflow: 'hidden' },
   compactArtwork: { height: 78, justifyContent: 'center', paddingLeft: 18 },
   artOrganizer: { color: palette.ink, fontSize: 9, fontWeight: '800', letterSpacing: 0.7 },

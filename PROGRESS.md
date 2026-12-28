@@ -13,6 +13,12 @@
 
 ## 2026-12-27
 
+- Implemented milestone 6 with persisted event bookmarks and recent views, report submission on event details, organizer report review and status updates, and menu-linked Recently viewed and Saved events screens.
+- Updated the attendee menu to use the same bottom-positioned red Log out action style as the organizer menu.
+- Added sample detail backgrounds to all three events.
+- Clarified that only event details should use the themed background samples; Event 1 retains its preview image.
+- Added compact card media previews so image, GIF, and video samples appear on events 2 and 3.
+- Added one public web sample for each event: an Unsplash image, a Giphy GIF, and an MDN sample video.
 - Added Milestone 5 image, GIF, and video link handling to the organizer event editor.
 - Added optional themed card backgrounds to both guest and attendee event feeds and optional themed detail backgrounds to event detail screens.
 - Updated event media, card background, and detail background fields to persist with organizer event changes.

@@ -20,6 +20,8 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="event/[id]" />
+        <Stack.Screen name="events/recent" />
+        <Stack.Screen name="events/saved" />
         <Stack.Screen name="account" />
         <Stack.Screen name="signup" />
         <Stack.Screen name="login" />

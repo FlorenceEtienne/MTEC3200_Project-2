@@ -1,7 +1,7 @@
 import { SymbolView } from 'expo-symbols';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -10,12 +10,21 @@ import {
   Share,
   StyleSheet,
   Text,
+  TextInput,
   View,
   Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
+import {
+  EVENT_REPORT_REASONS,
+  isEventBookmarked,
+  recordRecentEventView,
+  submitEventReport,
+  toggleEventBookmark,
+  type EventReportReason,
+} from '../../../lib/event-activity-store';
 import { formatEventTime } from '../../../lib/event-format';
 import { sampleEvents } from '../../../lib/sample-data';
 import { updatePersistedEvent } from '../../../lib/event-store';
@@ -38,14 +47,50 @@ function formatDate(date: string) {
 }
 
 export default function EventDetailsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, attendeeName } = useLocalSearchParams<{ id: string; attendeeName?: string }>();
   const event = sampleEvents.find((item) => item.id === Number(id));
+  const eventId = event?.id;
   const insets = useSafeAreaInsets();
-  const [activeSheet, setActiveSheet] = useState<'calendar' | 'reminder' | 'share' | null>(null);
+  const [activeSheet, setActiveSheet] = useState<
+    'calendar' | 'reminder' | 'share' | 'report' | null
+  >(null);
   const [reminderTiming, setReminderTiming] = useState<'day-before' | 'morning-of' | null>(
     event?.reminder?.timing ?? null
   );
   const [savedMessage, setSavedMessage] = useState('');
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [bookmarkedEventId, setBookmarkedEventId] = useState<number | null>(null);
+  const [activityError, setActivityError] = useState('');
+  const [reportReason, setReportReason] = useState<EventReportReason | null>(null);
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportError, setReportError] = useState('');
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+
+  useEffect(() => {
+    if (eventId === undefined) return;
+
+    let isCurrent = true;
+    Promise.all([isEventBookmarked(eventId), recordRecentEventView(eventId)])
+      .then(([bookmarked]) => {
+        if (isCurrent) {
+          setIsBookmarked(bookmarked);
+          setBookmarkedEventId(eventId);
+          setActivityError('');
+        }
+      })
+      .catch((error: unknown) => {
+        if (isCurrent) {
+          setActivityError(
+            error instanceof Error ? error.message : 'Event activity could not be saved.'
+          );
+          setBookmarkedEventId(eventId);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [eventId]);
 
   if (!event) {
     return (
@@ -62,9 +107,51 @@ export default function EventDetailsScreen() {
   }
 
   const activeEvent = event;
+  const activityReady = bookmarkedEventId === activeEvent.id;
   const accent = activeEvent.category === 'Workshop' ? palette.accent : '#e8ece5';
 
   const eventLink = activeEvent.externalLink ?? `https://campusloop.example/events/${activeEvent.id}`;
+
+  async function toggleBookmark() {
+    setActivityError('');
+    try {
+      const bookmarked = await toggleEventBookmark(activeEvent.id);
+      setIsBookmarked(bookmarked);
+      setSavedMessage(bookmarked ? 'Event saved' : 'Event removed from saved events');
+    } catch (error) {
+      setActivityError(error instanceof Error ? error.message : 'This event could not be saved.');
+    }
+  }
+
+  async function reportEvent() {
+    if (!reportReason) {
+      setReportError('Choose a reason for reporting this event.');
+      return;
+    }
+
+    setIsSubmittingReport(true);
+    setReportError('');
+    try {
+      await submitEventReport({
+        eventId: activeEvent.id,
+        eventTitle: activeEvent.title,
+        organizerId: activeEvent.createdBy,
+        submittedBy: attendeeName?.trim() || 'Guest attendee',
+        reason: reportReason,
+        details: reportDetails,
+      });
+      setActiveSheet(null);
+      setReportReason(null);
+      setReportDetails('');
+      setSavedMessage('Report sent to the event organizer');
+    } catch (error) {
+      setReportError(
+        error instanceof Error ? error.message : 'Your report could not be submitted.'
+      );
+    } finally {
+      setIsSubmittingReport(false);
+    }
+  }
 
   async function copyEventLink() {
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -341,6 +428,53 @@ export default function EventDetailsScreen() {
             />
             <Text style={styles.shareButtonText}>Share this event</Text>
           </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark this event'}
+            accessibilityState={{ selected: isBookmarked }}
+            disabled={!activityReady}
+            onPress={toggleBookmark}
+            style={({ pressed }) => [
+              styles.bookmarkButton,
+              !activityReady && styles.disabled,
+              pressed && styles.pressed,
+            ]}>
+            <SymbolView
+              tintColor={palette.ink}
+              name={{
+                ios: isBookmarked ? 'bookmark.fill' : 'bookmark',
+                android: 'bookmark',
+                web: 'bookmark',
+              }}
+              size={17}
+            />
+            <Text style={styles.bookmarkButtonText}>
+              {isBookmarked ? 'Saved to your events' : 'Save this event'}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setReportReason(null);
+              setReportDetails('');
+              setReportError('');
+              setActiveSheet('report');
+            }}
+            style={({ pressed }) => [styles.reportButton, pressed && styles.pressed]}>
+            <SymbolView
+              tintColor="#9b3c36"
+              name={{ ios: 'exclamationmark.bubble', android: 'flag', web: 'flag' }}
+              size={17}
+            />
+            <Text style={styles.reportButtonText}>Report this event</Text>
+          </Pressable>
+          {activityError ? (
+            <Text accessibilityLiveRegion="polite" style={styles.activityError}>
+              {activityError}
+            </Text>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -459,6 +593,69 @@ export default function EventDetailsScreen() {
                     <Text style={styles.shareOptionSubtitle}>Messages, email, and more</Text>
                   </View>
                 </Pressable>
+              </>
+            )}
+
+            {activeSheet === 'report' && (
+              <>
+                <ScrollView
+                  style={styles.reportScroll}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}>
+                  <Text style={styles.sheetEyebrow}>EVENT REPORT</Text>
+                  <Text style={styles.sheetTitle}>Report this event</Text>
+                  <Text style={styles.sheetDescription}>
+                    Your report will be sent to {activeEvent.organizer} for review.
+                  </Text>
+                  {EVENT_REPORT_REASONS.map((reason) => (
+                    <Pressable
+                      key={reason}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: reportReason === reason }}
+                      onPress={() => setReportReason(reason)}
+                      style={[
+                        styles.reportReason,
+                        reportReason === reason && styles.reportReasonSelected,
+                      ]}>
+                      <Text style={styles.reportReasonText}>{reason}</Text>
+                      <View
+                        style={[
+                          styles.radio,
+                          reportReason === reason && styles.radioSelected,
+                        ]}
+                      />
+                    </Pressable>
+                  ))}
+                  <TextInput
+                    accessibilityLabel="Additional report details"
+                    value={reportDetails}
+                    onChangeText={setReportDetails}
+                    placeholder="Add details (optional)"
+                    placeholderTextColor={palette.muted}
+                    multiline
+                    textAlignVertical="top"
+                    style={styles.reportInput}
+                  />
+                  {reportError ? (
+                    <Text accessibilityLiveRegion="polite" style={styles.reportError}>
+                      {reportError}
+                    </Text>
+                  ) : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: isSubmittingReport }}
+                    disabled={isSubmittingReport}
+                    onPress={reportEvent}
+                    style={({ pressed }) => [
+                      styles.sheetPrimary,
+                      isSubmittingReport && styles.disabled,
+                      pressed && styles.pressed,
+                    ]}>
+                    <Text style={styles.sheetPrimaryText}>
+                      {isSubmittingReport ? 'Submitting...' : 'Submit report'}
+                    </Text>
+                  </Pressable>
+                </ScrollView>
               </>
             )}
 
@@ -680,6 +877,43 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
   },
+  bookmarkButton: {
+    height: 50,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: palette.line,
+    backgroundColor: palette.surface,
+    flexDirection: 'row',
+    gap: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+  bookmarkButtonText: {
+    color: palette.ink,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  reportButton: {
+    height: 48,
+    borderRadius: 10,
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  reportButtonText: {
+    color: '#9b3c36',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  activityError: {
+    color: '#b42318',
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 4,
+  },
   pressed: {
     opacity: 0.72,
   },
@@ -770,6 +1004,50 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 15,
     fontWeight: '800',
+  },
+  reportReason: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: palette.line,
+    borderRadius: 9,
+    backgroundColor: palette.surface,
+    marginTop: 8,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  reportReasonSelected: {
+    borderColor: palette.ink,
+    backgroundColor: '#eef3e9',
+  },
+  reportReasonText: {
+    color: palette.ink,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  reportScroll: {
+    maxHeight: '80%',
+  },
+  reportInput: {
+    minHeight: 84,
+    borderWidth: 1,
+    borderColor: palette.line,
+    borderRadius: 9,
+    backgroundColor: palette.surface,
+    color: palette.ink,
+    fontSize: 14,
+    padding: 12,
+    marginTop: 10,
+  },
+  reportError: {
+    color: '#b42318',
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 8,
+  },
+  disabled: {
+    opacity: 0.6,
   },
   reminderOption: {
     minHeight: 66,

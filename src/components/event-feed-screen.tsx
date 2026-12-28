@@ -167,7 +167,9 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
               onPress={() =>
                 router.push({
                   pathname: '/event/[id]',
-                  params: { id: String(event.id) },
+                  params: attendeeName
+                    ? { id: String(event.id), attendeeName }
+                    : { id: String(event.id) },
                 })
               }
               style={({ pressed }) => [
@@ -228,15 +230,31 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
                     styles.compactIcon,
                     { backgroundColor: event.category === 'Social' ? '#f7e6d8' : '#ebe5f6' },
                   ]}>
-                  <SymbolView
-                    tintColor={event.category === 'Social' ? '#965636' : '#665786'}
-                    name={{
-                      ios: getCategoryIcon(event.category),
-                      android: event.category === 'Social' ? 'coffee' : 'auto_awesome',
-                      web: event.category === 'Social' ? 'coffee' : 'auto_awesome',
-                    }}
-                    size={25}
-                  />
+                  {event.mediaType === 'image' || event.mediaType === 'gif' ? (
+                    <Image
+                      source={{ uri: event.mediaUrl ?? event.flyerUrl ?? '' }}
+                      style={styles.compactMediaPreview}
+                      contentFit="cover"
+                    />
+                  ) : event.mediaType === 'video' ? (
+                    <View style={styles.compactVideoPreview}>
+                      <SymbolView
+                        tintColor="#ffffff"
+                        name={{ ios: 'play.circle.fill', android: 'play_circle', web: 'play_circle' }}
+                        size={27}
+                      />
+                    </View>
+                  ) : (
+                    <SymbolView
+                      tintColor={event.category === 'Social' ? '#965636' : '#665786'}
+                      name={{
+                        ios: getCategoryIcon(event.category),
+                        android: event.category === 'Social' ? 'coffee' : 'auto_awesome',
+                        web: event.category === 'Social' ? 'coffee' : 'auto_awesome',
+                      }}
+                      size={25}
+                    />
+                  )}
                 </View>
               )}
 
@@ -324,6 +342,44 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
               </View>
             </View>
 
+            <Text style={styles.menuSection}>YOUR ACTIVITY</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Recently viewed events"
+              onPress={() => {
+                setMenuOpen(false);
+                router.push({
+                  pathname: '/events/recent',
+                  params: attendeeName ? { attendeeName } : {},
+                } as never);
+              }}
+              style={styles.menuItem}>
+              <SymbolView
+                tintColor={palette.ink}
+                name={{ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }}
+                size={17}
+              />
+              <Text style={styles.menuItemText}>Recently viewed</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Saved events"
+              onPress={() => {
+                setMenuOpen(false);
+                router.push({
+                  pathname: '/events/saved',
+                  params: attendeeName ? { attendeeName } : {},
+                } as never);
+              }}
+              style={[styles.menuItem, styles.menuItemSecondary]}>
+              <SymbolView
+                tintColor={palette.ink}
+                name={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }}
+                size={17}
+              />
+              <Text style={styles.menuItemText}>Saved events</Text>
+            </Pressable>
+
             <Text style={styles.menuSection}>ACCOUNT</Text>
             {attendeeName ? (
               <Pressable
@@ -333,13 +389,13 @@ export function EventFeedScreen({ attendeeName }: { attendeeName?: string }) {
                   setMenuOpen(false);
                   router.replace('/');
                 }}
-                style={styles.menuItem}>
+                style={styles.logoutButton}>
                 <SymbolView
-                  tintColor={palette.ink}
+                  tintColor="#b44545"
                   name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }}
                   size={17}
                 />
-                <Text style={styles.menuItemText}>Log out</Text>
+                <Text style={styles.logoutText}>Log out</Text>
               </Pressable>
             ) : (
               <>
@@ -561,6 +617,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 10,
     zIndex: 2,
+    overflow: 'hidden',
+  },
+  compactMediaPreview: {
+    width: 46,
+    height: 46,
+  },
+  compactVideoPreview: {
+    width: 46,
+    height: 46,
+    backgroundColor: '#665786',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   eventHeadingRow: {
     flexDirection: 'row',
@@ -703,6 +771,24 @@ const styles = StyleSheet.create({
   },
   menuItemText: {
     color: palette.ink,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  logoutButton: {
+    position: 'absolute',
+    bottom: 32,
+    left: 18,
+    right: 18,
+    height: 44,
+    borderRadius: 9,
+    backgroundColor: '#ffffff',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    paddingHorizontal: 12,
+  },
+  logoutText: {
+    color: '#b44545',
     fontSize: 13,
     fontWeight: '800',
   },

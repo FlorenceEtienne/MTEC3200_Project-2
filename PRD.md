@@ -59,7 +59,7 @@ The one flow that must work from start to finish.
 
 - **User type:** Attendee
 - **Purpose:** Surface relevant upcoming events in a scannable feed.
-- **Elements:** Page title, category filters, weekly grouping, event cards, and account menu.
+- **Elements:** Page title, category filters, weekly grouping, event cards, and account menu with links to recently viewed and saved events.
 - **Main action:** Open an event.
 - **Leads to:** Event details.
 
@@ -67,9 +67,33 @@ The one flow that must work from start to finish.
 
 - **User type:** Attendee
 - **Purpose:** Provide all essential event information at a glance.
-- **Elements:** Title, date, time, location, category, description, event link or flyer, and attendance actions.
-- **Main action:** Add the event to a calendar, set a reminder, or share it.
-- **Leads to:** Calendar, reminder, or sharing flow.
+- **Elements:** Title, date, time, location, category, description, event link or flyer, attendance actions, bookmark control, and report action.
+- **Main action:** Add the event to a calendar, set a reminder, share it, bookmark it, or report it.
+- **Leads to:** Calendar, reminder, sharing, or event report flow.
+
+**Recently viewed events**
+
+- **User type:** Attendee
+- **Purpose:** Help attendees quickly return to event details they have opened before.
+- **Elements:** Events the attendee has viewed, ordered with the most recently viewed first, and an empty state when no events have been viewed.
+- **Main action:** Open an event.
+- **Leads to:** Event details.
+
+**Saved events**
+
+- **User type:** Attendee
+- **Purpose:** Let attendees keep a personal list of events they want to revisit.
+- **Elements:** Bookmarked event cards and an empty state when no events have been saved.
+- **Main action:** Open an event or remove its bookmark.
+- **Leads to:** Event details.
+
+**Report event**
+
+- **User type:** Attendee
+- **Purpose:** Let attendees send an event report to its organizer.
+- **Elements:** Event reference, report reason, optional details, and submit action.
+- **Main action:** Submit the report.
+- **Leads to:** A submission confirmation.
 
 **Create account / Log in**
 
@@ -83,9 +107,17 @@ The one flow that must work from start to finish.
 
 - **User type:** Organizer
 - **Purpose:** Let organizers manage events they have published.
-- **Elements:** Published event cards, create event action, edit action, and delete action.
-- **Main action:** Create or edit an event.
-- **Leads to:** Event editor or delete confirmation.
+- **Elements:** Published event cards, create event action, edit action, delete action, and reports submitted for the organizer's events.
+- **Main action:** Create or edit an event, or open a submitted report.
+- **Leads to:** Event editor, delete confirmation, or report details.
+
+**Organizer event reports**
+
+- **User type:** Organizer
+- **Purpose:** Let organizers review reports submitted about events they own.
+- **Elements:** Reports associated with the organizer's events, including the event, reason, optional details, and submission time.
+- **Main action:** Open and review a report.
+- **Leads to:** The organizer dashboard.
 
 **Event editor**
 
@@ -115,6 +147,9 @@ The one flow that must work from start to finish.
 - Attendee account creation and login.
 - Organizer account creation, login, event creation, editing, and deletion.
 - Basic event feed and category browsing.
+- Event reports submitted from event details and available for review by the event's organizer.
+- Recently viewed events accessible from the attendee menu.
+- Event bookmarks from event details and a saved events panel accessible from the attendee menu.
 
 **Nice to have, but not MVP:**
 
@@ -136,6 +171,9 @@ The one flow that must work from start to finish.
 - **User:** Name, campus email, password or authentication reference, account type, and optional interest preferences.
 - **Reminder:** Event reference, reminder timing, delivery status, and user reference.
 - **Share:** Event reference, share channel or copied-link action, and optional view count.
+- **Saved event:** Event reference, attendee reference, and save timestamp.
+- **Recent event view:** Event reference, attendee or guest reference, and most recent view timestamp.
+- **Event report:** Event reference, submitting user reference, organizer reference, reason, optional details, submission timestamp, and review status.
 
 ## Technical requirements
 
@@ -147,6 +185,8 @@ The one flow that must work from start to finish.
 - Local or push notification support for opt-in reminders.
 - Image upload or storage for organizer-provided flyers.
 - Copy-to-clipboard and native share-sheet support.
+- Persistent attendee bookmarks and recently viewed event history, with menu panels to access each list.
+- Persistent event reports associated with their event and organizer, and an organizer account view for reviewing submitted reports.
 - Accessible text, controls, labels, and tap targets.
 
 ## Success criteria
@@ -155,6 +195,9 @@ The one flow that must work from start to finish.
 - An attendee can identify the date, time, location, and event value from an event card in under 10 seconds.
 - An attendee can open an event and add it to the device calendar or set a reminder successfully.
 - An attendee can copy or share an event link successfully.
+- An attendee can report an event and the event's organizer can view the submitted report in their account.
+- An attendee can bookmark an event from its details and find it in the saved events panel.
+- An attendee can open the recently viewed panel from the menu and return to an event they previously viewed.
 - An organizer can create, publish, edit, and delete an event successfully.
 - At least 4 of 5 usability test participants complete the core flow without assistance.
 
@@ -184,6 +227,11 @@ The one flow that must work from start to finish.
 
 - **What gets built:** Data persistence, final navigation, image and link handling, and usability fixes.
 - **Done when:** Test participants outside the team complete the core flow and the MVP success criteria are met.
+
+**Milestone 6: Event reports, recently viewed, and saved events**
+
+- **What gets built:** An event report action and submission flow on event details, an organizer account view for reviewing reports on that organizer's events, and menu panels for recently viewed and bookmarked events. Attendees can bookmark or remove a bookmark from event details.
+- **Done when:** An attendee can submit a report that appears in the associated organizer's account, open a recently viewed event from the menu panel, and bookmark an event from its details and find or remove it in the saved events panel.
 
 ## Assumptions and risks
 
