@@ -13,6 +13,7 @@
 
 ## 2026-12-27
 
+- Renamed visible and share-link branding to PocketShare across event, account, organizer, and collection screens.
 - Implemented milestone 6 with persisted event bookmarks and recent views, report submission on event details, organizer report review and status updates, and menu-linked Recently viewed and Saved events screens.
 - Updated role-based home navigation so guests see no activity links, organizers share the event feed with attendees, and organizer event management is reachable from the menu.
 - Added organizer-only recently viewed navigation and limited organizer event details to the report action.

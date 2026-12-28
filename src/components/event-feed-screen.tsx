@@ -98,7 +98,7 @@ export function EventFeedScreen({ attendeeName, accountType }: EventFeedScreenPr
               name={{ ios: 'ticket', android: 'confirmation_number', web: 'confirmation_number' }}
               size={20}
             />
-            <Text style={styles.brandText}>campusloop</Text>
+            <Text style={styles.brandText}>PocketShare</Text>
           </View>
 
           <Pressable

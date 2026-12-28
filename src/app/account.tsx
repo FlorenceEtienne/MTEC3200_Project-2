@@ -42,7 +42,7 @@ export default function AccountScreen() {
             size={21}
           />
         </Pressable>
-        <Text style={[styles.brandText, { color: palette.ink }]}>campusloop</Text>
+        <Text style={[styles.brandText, { color: palette.ink }]}>PocketShare</Text>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -54,7 +54,7 @@ export default function AccountScreen() {
         ]}>
         <View style={styles.formContent}>
           <Text style={[styles.step, { color: theme.textSecondary }]}>02 / ACCOUNT TYPE</Text>
-          <Text style={[styles.title, { color: theme.text }]}>How will you use CampusLoop?</Text>
+          <Text style={[styles.title, { color: theme.text }]}>How will you use PocketShare?</Text>
           <Text style={[styles.prompt, { color: theme.textSecondary }]}>
             Choose the account that fits what you want to do on campus.
           </Text>

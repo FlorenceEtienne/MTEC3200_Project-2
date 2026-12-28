@@ -137,7 +137,7 @@ export default function EventDetailsScreen() {
   const accent = activeEvent.category === 'Workshop' ? palette.accent : '#e8ece5';
   const eventMediaUrl = activeEvent.mediaUrl ?? activeEvent.flyerUrl;
 
-  const eventLink = activeEvent.externalLink ?? `https://campusloop.example/events/${activeEvent.id}`;
+  const eventLink = activeEvent.externalLink ?? `https://pocketshare.example/events/${activeEvent.id}`;
 
   async function toggleBookmark() {
     setActivityError('');
@@ -290,7 +290,7 @@ export default function EventDetailsScreen() {
             size={21}
           />
         </Pressable>
-        <Text style={styles.brandText}>campusloop</Text>
+        <Text style={styles.brandText}>PocketShare</Text>
         <View style={styles.headerSpacer} />
       </View>
 

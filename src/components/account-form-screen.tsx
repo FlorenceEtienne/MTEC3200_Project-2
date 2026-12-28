@@ -84,7 +84,7 @@ export function AccountFormScreen({ accountType, mode }: AccountFormScreenProps)
             size={21}
           />
         </Pressable>
-        <Text style={[styles.brandText, { color: palette.ink }]}>campusloop</Text>
+        <Text style={[styles.brandText, { color: palette.ink }]}>PocketShare</Text>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -104,7 +104,7 @@ export function AccountFormScreen({ accountType, mode }: AccountFormScreenProps)
           <Text style={[styles.prompt, { color: theme.textSecondary }]}>
             {isSignup
               ? accountType === 'Attendee'
-                ? 'Join CampusLoop to discover what is happening at City Tech.'
+                ? 'Join PocketShare to discover what is happening at City Tech.'
                 : 'Set up an organizer account to publish campus events.'
               : accountType === 'Attendee'
                 ? 'Log in to continue discovering events at City Tech.'

@@ -124,7 +124,7 @@ export function EventCollectionScreen({
             size={21}
           />
         </Pressable>
-        <Text style={styles.brandText}>campusloop</Text>
+        <Text style={styles.brandText}>PocketShare</Text>
         <View style={styles.headerSpacer} />
       </View>
 

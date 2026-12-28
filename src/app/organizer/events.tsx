@@ -89,7 +89,7 @@ export default function OrganizerDashboard() {
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <View style={styles.brandRow}>
-          <Text style={styles.brandText}>campusloop</Text>
+          <Text style={styles.brandText}>PocketShare</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open organizer menu"
